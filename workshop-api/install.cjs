@@ -11,7 +11,7 @@ function patch(source) {
   if (['generation-check','order-track','order-office','credit-create','credit-status'].includes(route)) {
     if(method!==(route==='generation-check'?'GET':'POST'))return reply(405,'{}');
     try {
-      if((event.body||'').length>4000)return reply(413,'{}');
+      if((event.body||'').length>(route==='order-office'?40000:4000))return reply(413,'{}');
       const raw=Buffer.from(event.body||'',event.isBase64Encoded?'base64':'utf8').toString();
       const data=JSON.parse(raw||'{}');
       const result=route==='generation-check'?workshop.challenge(event.requestContext?.identity?.sourceIp,process.env):

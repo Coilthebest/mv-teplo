@@ -22,10 +22,10 @@ async function ids() {
   return (await fs.readdir(mount)).map(name=>/^test-order-([a-f0-9]{48})-paid\.json$/.exec(name)?.[1]).filter(Boolean);
 }
 async function record(id) {
-  const [order,progress] = await Promise.all([read(orderFile(id,'items')),read(orderFile(id,'progress'))]);
+  const [order,progress,handover] = await Promise.all(['items','progress','handover'].map(kind => read(orderFile(id,kind))));
   if(!order)return null;
   const method=order.recipient?.deliveryMethod || (order.items.some(row=>row.product!=='digital')?'pickup':'digital');
-  return {order,method,number:id.slice(0,12).toUpperCase(),stage:method==='digital'?'digital':progress?.stage||'preparing'};
+  return {order,method,handover,number:id.slice(0,12).toUpperCase(),stage:method==='digital'?'digital':handover?'received':progress?.stage||'preparing'};
 }
 async function customer(body) {
   const phone=require('./checkout-rules').phone(body.phone),number=String(body.number||'').trim();
@@ -49,30 +49,136 @@ async function manage(body,env) {
       if(!r)return;
       const recipient=r.order.recipient,pricing=require('./cart-pricing');
       const notice=await read(orderFile(id,'telegram-0'));
-      rows.push({id,number:r.number,created:r.order.started,total:r.order.total,test:r.order.test,stage:r.stage,
+      rows.push({id,number:r.number,created:r.order.started,total:r.order.total,test:r.order.test,stage:r.stage,receipt:r.handover?.status,
         notified:Boolean(notice?.messageId),method:r.method,name:recipient.name,phone:recipient.phone,address:recipient.pickup?.address||recipient.doorAddress||recipient.manualAddress||'',
-        pack:r.order.pack,promo:r.order.promoCode,items:r.order.items.map(item=>({name:pricing.productName(item),format:item.format,color:item.shirtColor,
+        pack:r.order.pack,promo:r.order.promoCode,items:r.order.items.map(item=>({name:pricing.productName(item),marked:item.product==='tshirt' && item.unit*item.qty>(item.discount||0),format:item.format,color:item.shirtColor,
           qty:item.qty,caption:item.caption,year:item.year,amount:item.unit*item.qty-(item.discount||0)}))});
     }));
     return {rows:rows.sort((a,b)=>b.created-a.created)};
   }
-  if(body.action!=='update'||!secretPattern.test(body.id)||!stages.includes(body.stage))fail(400,'Проверьте статус.');
-  if(!await read(orderFile(body.id,'paid')))fail(404,'Оплаченный заказ не найден.');
+  if(!['update','handover','receipt-status'].includes(body.action)||!secretPattern.test(body.id))fail(400,'Проверьте заказ.');
+  const paid=await read(orderFile(body.id,'paid'));
+  if(!paid)fail(404,'Оплаченный заказ не найден.');
   const r=await record(body.id);
   if(!r||r.method==='digital')fail(400,'У электронного заказа нет доставки.');
+  if(body.action!=='update')return handover(body,env,r,paid);
+  if(!stages.includes(body.stage) || r.handover)fail(409,'Проверьте статус выдачи заказа.');
+  if(r.method==='door' && body.stage==='delivered' && !r.order.test)fail(409,'Подтвердите выдачу кнопкой для чека.');
   await fs.writeFile(path.join(mount,orderFile(body.id,'progress')),JSON.stringify({stage:body.stage,updated:Date.now()}));
   return {stage:body.stage};
 }
 function live(env) {return env.TEPLO_PAYMENT_MODE==='live' && /^live_/.test(env.YOOKASSA_SECRET_KEY||'') && /^\d+$/.test(env.YOOKASSA_SHOP_ID||'');}
 async function provider(env,subpath,payload,key) {
-  if(!live(env))fail(409,'Покупка пакетов откроется после подключения боевой кассы.');
+  return fiscalApi(env,'/payments'+subpath,payload,key);
+}
+async function fiscalApi(env,subpath,payload,key) {
+  if(!live(env))fail(409,'Боевая касса не подключена.');
   const authorization='Basic '+Buffer.from(env.YOOKASSA_SHOP_ID+':'+env.YOOKASSA_SECRET_KEY).toString('base64');
-  const r=await fetch('https://api.yookassa.ru/v3/payments'+subpath,{method:payload?'POST':'GET',redirect:'error',
+  const r=await fetch('https://api.yookassa.ru/v3'+subpath,{method:payload?'POST':'GET',redirect:'error',
     headers:{Authorization:authorization,...(payload?{'Content-Type':'application/json','Idempotence-Key':key}:{})},
     body:payload?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(12000)});
+  if(subpath==='/receipts' && r.status===400)fail(409,'ЮKassa отклонила данные чека. Проверьте позиции и коды маркировки в кабинете магазина.');
   if(!r.ok)fail(503,'Касса временно недоступна. Повторите попытку.');
   return r.json();
 }
+function rublesInCents(amount) {
+  if (amount?.currency !== 'RUB' || !/^\d+(?:\.\d{1,2})?$/.test(String(amount.value))) return NaN;
+  const [whole, fraction = ''] = String(amount.value).split('.');
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) ? cents : NaN;
+}
+
+function markingCodes(input, count) {
+  const entries = Array.isArray(input) ? input : [];
+  if (entries.length !== count) fail(400, 'Отсканируйте отдельный Data Matrix с каждой футболки.');
+  const codes = entries.map(value => {
+    if (typeof value !== 'string' || value.length > 250) fail(400, 'Проверьте код маркировки.');
+    // Scanners may include the AIM prefix or render the GS separator as <GS>.
+    const raw = value.replace(/^\]d2/, '').replace(/<GS>/gi, '\x1d');
+    if (!/^01\d{14}21[\x21-\x7e]+(?:\x1d[\x21-\x7e]+)+$/.test(raw))
+      fail(400, 'Нужен полный код Data Matrix с разделителями GS. Разделитель можно ввести как <GS>.');
+    return Buffer.from(raw, 'ascii').toString('base64');
+  });
+  if (new Set(codes).size !== count) fail(400, 'Каждой футболке нужен свой код маркировки.');
+  return codes;
+}
+
+function settlementLines(original, order, marks, create) {
+  let total = 0, advance = 0, shirtCount = 0;
+  const lines = [];
+  for (const row of original.items || []) {
+    const unit = rublesInCents(row.amount), qty = Number(row.quantity);
+    if (!(unit > 0) || !Number.isSafeInteger(qty) || qty <= 0 ||
+        !['full_payment','full_prepayment'].includes(row.payment_mode)) fail(409, 'Проверьте позиции первого чека в ЮKassa.');
+    total += unit * qty;
+    if (row.payment_mode === 'full_payment') continue;
+    advance += unit * qty;
+    const {description, amount, vat_code, payment_subject, measure} = row;
+    if (!description || !Number.isInteger(vat_code) || !['commodity','marked'].includes(payment_subject))
+      fail(409, 'Для этих позиций нужна сверка первого чека в ЮKassa.');
+    const shirt = description === 'Футболка';
+    if (!shirt && payment_subject === 'marked') fail(409, 'Сверьте маркировку товара в ЮKassa.');
+    if (shirt) shirtCount += qty;
+    lines.push({description, amount, vat_code, payment_subject, measure:measure || 'piece', quantity:qty, payment_mode:'full_payment'});
+  }
+  const orderedShirts = order.items.filter(row => row.product === 'tshirt' && row.qty * row.unit > (row.discount || 0)).reduce((n,row) => n + row.qty, 0);
+  if (total !== order.total || !Number.isSafeInteger(total) || !advance || shirtCount !== orderedShirts)
+    fail(409, 'Сумма или состав первого чека расходятся с заказом. Сверьте платёж в ЮKassa.');
+  if (!create) return {advance};
+  const codes = markingCodes(marks, shirtCount);
+  const items = lines.flatMap(line => line.description !== 'Футболка' ? [line] :
+    Array.from({length:line.quantity}, () => ({...line, quantity:1, payment_subject:'marked', mark_mode:0,
+      mark_code_info:{gs_1m:codes.shift()}})));
+  if (items.length > 80) fail(409, 'Больше 80 позиций. Для этого заказа оформите чеки через ЮKassa.');
+  return {advance, items};
+}
+
+async function handover(body, env, r, paid) {
+  const id = body.id, order = r.order, file = path.join(mount, orderFile(id, 'handover'));
+  if (!live(env) || order.test !== false || paid.test !== false || paid.order !== id ||
+      paid.total !== order.total || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(paid.payment))
+    fail(409, 'Выдача с чеком доступна для боевого оплаченного заказа.');
+  const paymentId = paid.payment, saved = r.handover;
+  async function remember(receipt) {
+    if (!receipt.id || receipt.payment_id !== paymentId || receipt.type !== 'payment' ||
+        !['pending','succeeded','canceled'].includes(receipt.status)) fail(503, 'ЮKassa не подтвердила данные чека. Проверьте статус повторно.');
+    const state = {id:receipt.id, status:receipt.status};
+    await fs.writeFile(file, JSON.stringify(state));
+    return {stage:'received', receipt:state.status};
+  }
+  if (saved?.id) {
+    if (saved.status === 'succeeded') return {stage:'received', receipt:saved.status};
+    return remember(await fiscalApi(env, '/receipts/' + encodeURIComponent(saved.id)));
+  }
+  const payment = await fiscalApi(env, '/payments/' + paymentId);
+  if (payment.id !== paymentId || payment.test !== false || payment.status !== 'succeeded' || payment.paid !== true ||
+      payment.metadata?.order_id !== id || rublesInCents(payment.amount) !== order.total ||
+      (payment.refunded_amount && rublesInCents(payment.refunded_amount) !== 0))
+    fail(409, 'Проверьте оплату и возвраты по заказу в ЮKassa.');
+  const list = await fiscalApi(env, '/receipts?payment_id=' + paymentId + '&limit=100');
+  if (!Array.isArray(list.items) || list.next_cursor || list.items.some(x => x.type !== 'payment' || x.payment_id !== paymentId))
+    fail(409, 'Требуется сверка списка чеков в ЮKassa.');
+  const originals = list.items.filter(x => x.status === 'succeeded' && x.items?.some(row => row.payment_mode === 'full_prepayment'));
+  if (originals.length !== 1) fail(409, 'Дождитесь регистрации первого чека предоплаты и проверьте его в ЮKassa.');
+  const original = originals[0], others = list.items.filter(x => x.id !== original.id);
+  if (others.length) {
+    const {advance} = settlementLines(original, order, [], false);
+    const other = others[0];
+    if (others.length !== 1 || other.settlements?.length !== 1 || other.settlements[0].type !== 'prepayment' ||
+        rublesInCents(other.settlements[0].amount) !== advance || !other.items?.length ||
+        !other.items.every(row => row.payment_mode === 'full_payment')) fail(409, 'По платежу уже есть другие чеки. Сверьте их в ЮKassa.');
+    return remember(other);
+  }
+  if (body.action !== 'handover') fail(409, 'ЮKassa пока не вернула чек. Повторите подтверждение выдачи.');
+  const {advance, items} = settlementLines(original, order, body.marks, true);
+  const email = order.recipient?.email;
+  if (typeof email !== 'string' || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) fail(409, 'У заказа отсутствует адрес для чека.');
+  const receipt = await fiscalApi(env, '/receipts', {type:'payment', payment_id:paymentId, send:true, customer:{email}, items,
+    internet:true, timezone:2, settlements:[{type:'prepayment', amount:{value:(advance / 100).toFixed(2), currency:'RUB'}}]},
+    'teplo-handover-' + id);
+  return remember(receipt);
+}
+
 async function credits(route,body,env) {
   if(!secretPattern.test(body.pack||''))fail(400,'Не найден пакет генераций.');
   const pack=body.pack,metadata=sign('generation-pack:'+pack,env.YOOKASSA_SECRET_KEY||'disabled');
