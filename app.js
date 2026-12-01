@@ -1041,13 +1041,6 @@
   document.addEventListener('teplo:next-story', () => choosePhoto());
   $('#privacy-button').addEventListener('click', () => $('#privacy-dialog').showModal());
   $('#close-privacy').addEventListener('click', () => $('#privacy-dialog').close());
-  const legalDialog = $('#legal-dialog');
-  $$('[data-legal-document]').forEach(link => link.addEventListener('click', event => {
-    event.preventDefault();
-    $('#legal-title').textContent = link.textContent;
-    legalDialog.showModal();
-  }));
-  $('#close-legal').addEventListener('click', () => legalDialog.close());
   $('#drawing-dialog').addEventListener('cancel', event => event.preventDefault());
   $$('dialog:not(#drawing-dialog)').forEach((dialog) => dialog.addEventListener('click', (event) => {
     if (event.target !== dialog) return;

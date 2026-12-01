@@ -1,0 +1,36 @@
+.legal-document {
+  width: min(46rem, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) 0;
+  overflow-wrap: anywhere;
+}
+.legal-document h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+.legal-document .edition { margin-top: .75rem; color: var(--muted); }
+.legal-document section { margin-top: 2rem; }
+.legal-document h2 { font-size: clamp(1.45rem, 4vw, 1.9rem); }
+.legal-document section p { margin-top: .7rem; }
+.legal-document footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+@media print {
+  .site-header, .legal-document footer, .skip { display: none; }
+  .legal-document { width: auto; padding: 0; }
+}
+
+.cart-legal-links {
+  display: grid;
+  gap: .3rem;
+  margin: .75rem 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.cart-legal-links a {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}

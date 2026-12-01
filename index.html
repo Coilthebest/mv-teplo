@@ -35,6 +35,7 @@
   <script src="cart-pricing.js?v=photo380" defer></script>
   <link rel="stylesheet" href="checkout.css?v=pickup-eta1">
   <link rel="stylesheet" href="readability.css?v=pearl-badge2">
+  <link rel="stylesheet" href="/legal.css">
   <script src="checkout-rules.js?v=pickup-eta1" defer></script>
   <script src="checkout.js?v=pickup-eta2" defer></script>
   <script src="payment.js?v=1" defer></script>
@@ -51,7 +52,7 @@
   <link rel="stylesheet" href="feedback.css?v=verified2">
   <script src="feedback.js?v=prerender1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=workshop4" defer></script>
+  <script src="app.js?v=seller-docs1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -388,8 +389,8 @@
         <a href="mailto:zakaz@mv-teplo.ru" aria-label="Написать в мастерскую: zakaz@mv-teplo.ru">zakaz@mv-teplo.ru</a>
         <a href="orders.html">Мои заказы</a>
         <a href="#feedback">Отзывы и предложения</a>
-        <a href="#legal-dialog" data-legal-document>Договор оферты</a>
-        <a href="#legal-dialog" data-legal-document>Политика конфиденциальности</a>
+        <a href="/offer.html">Договор оферты</a>
+        <a href="/privacy.html">Политика конфиденциальности</a>
         <button type="button" class="footer-privacy" id="privacy-button">О ваших фотографиях</button>
       </nav>
     </div></footer>
@@ -423,7 +424,6 @@
       <button class="button button-outline" value="cancel" autofocus>Отмена</button>
     </form>
   </dialog>
-  <dialog id="legal-dialog" aria-labelledby="legal-title"><button type="button" class="dialog-close" id="close-legal" aria-label="Закрыть окно">×</button><h2 id="legal-title">Документы Teplo</h2><p>Документ будет добавлен после регистрации ИП и заполнения реквизитов продавца.</p></dialog>
   <dialog id="privacy-dialog" aria-labelledby="privacy-title"><button class="dialog-close" id="close-privacy" aria-label="Закрыть окно">×</button><p class="eyebrow">Личное остаётся личным</p><h2 id="privacy-title">О ваших <em>фотографиях.</em></h2><p class="privacy-copy">Фотографии, которые вы добавили в корзину, и настройки изделий хранятся в базе этого браузера на вашем устройстве. Для создания иллюстрации исходное фото передаётся через сервер Teplo во внешний сервис обработки. Готовые HD-иллюстрации сохраняются в закрытом хранилище Teplo. Условия хранения у сервиса обработки и его поставщика действуют отдельно. После обновления корзина сохранится; для изменения товара нажмите «Изменить» в корзине. На другом устройстве эта корзина не появится. При оплате состав заказа и данные получателя передаются на сервер Teplo. Если включить «Запомнить данные в этом браузере», они сохранятся локально вместе с корзиной. Уведомление об оплаченном заказе может поступить мастерской в Telegram.</p><p class="privacy-copy">Удалите товар или очистите корзину, чтобы убрать сохранённые снимки. Очистка данных сайта в браузере также удаляет корзину. Карта ПВЗ загружается по вашему нажатию и передаёт Яндексу город поиска. Имя, телефон и фотографии в карту не передаются. Контакты можно удалить кнопкой «Очистить данные получателя» или вместе со всей корзиной. До десяти черновиков сохраняются в этом браузере для восстановления после обновления. Кнопка «Сначала» очищает выбранную ячейку. Сервис обработки может хранить готовый результат до 24 часов для получения по номеру обработки.</p></dialog>
   <dialog id="garland-dialog" class="garland-dialog" aria-labelledby="garland-title">
     <button type="button" class="dialog-close" id="garland-close" aria-label="Закрыть">×</button>
@@ -481,7 +481,13 @@
             <img class="packaging-photo" src="assets/packaging-vip.webp" alt="Подарочная коробка в бордовой бумаге с атласным бантом" width="480" height="480" loading="lazy" decoding="async">
           </span>
         </label>
-      </fieldset><div id="cart-discounts" class="cart-discounts"></div><dl class="cart-totals"><div><dt>Товары</dt><dd id="cart-subtotal"></dd></div><div id="cart-discount-row"><dt>Скидки и подарки</dt><dd id="cart-discount"></dd></div><div id="cart-pack-row"><dt>Упаковка</dt><dd id="cart-pack-cost"></dd></div><div id="cart-delivery-row"><dt>Доставка <small class="cart-shipping-method">до ПВЗ Яндекс Маркета</small></dt><dd>0 ₽</dd></div><div class="cart-grand-total"><dt>Итого</dt><dd id="cart-total" aria-live="polite"></dd></div></dl><p id="cart-gifts" class="cart-gifts"></p><button type="button" class="button button-primary" id="pay-order" disabled>Оплатить</button><p class="cart-checkout-note" hidden></p><div id="payment-status" role="status"></div></aside>
+      </fieldset><div id="cart-discounts" class="cart-discounts"></div><dl class="cart-totals"><div><dt>Товары</dt><dd id="cart-subtotal"></dd></div><div id="cart-discount-row"><dt>Скидки и подарки</dt><dd id="cart-discount"></dd></div><div id="cart-pack-row"><dt>Упаковка</dt><dd id="cart-pack-cost"></dd></div><div id="cart-delivery-row"><dt>Доставка <small class="cart-shipping-method">до ПВЗ Яндекс Маркета</small></dt><dd>0 ₽</dd></div><div class="cart-grand-total"><dt>Итого</dt><dd id="cart-total" aria-live="polite"></dd></div></dl><p id="cart-gifts" class="cart-gifts"></p>
+        <nav class="cart-legal-links" aria-label="Информация перед оплатой">
+          <a href="/offer.html" target="_blank" rel="noopener">Условия заказа и возврата</a>
+          <a href="/privacy.html" target="_blank" rel="noopener">Обработка данных</a>
+          <a href="mailto:zakaz@mv-teplo.ru?subject=%D0%97%D0%B0%D0%BF%D1%80%D0%BE%D1%81%20%D0%B0%D0%B4%D1%80%D0%B5%D1%81%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B2%D1%86%D0%B0%20%D0%B4%D0%BE%20%D0%BE%D1%84%D0%BE%D1%80%D0%BC%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0">Запросить адрес продавца</a>
+        </nav>
+        <button type="button" class="button button-primary" id="pay-order" disabled>Оплатить</button><p class="cart-checkout-note" hidden></p><div id="payment-status" role="status"></div></aside>
     </div><p id="cart-storage-note" class="cart-storage-note">Корзина и фотографии сохраняются только в этом браузере. Данные получателя запоминаются по вашему выбору.</p>
   </dialog>
   <dialog id="pickup-dialog" class="pickup-dialog" aria-labelledby="pickup-dialog-title"><div class="pickup-dialog-header"><div><p class="eyebrow">Ближе к вам</p><h2 id="pickup-dialog-title">Пункт выдачи Яндекс Маркета</h2><p id="pickup-city-label"></p></div><button type="button" id="close-pickup" class="cart-close" aria-label="Закрыть выбор пункта выдачи">×</button></div><p id="pickup-map-status" class="pickup-map-status" role="status">Загружаем карту…</p><div id="pickup-frame-slot" class="pickup-frame-slot"></div><div class="pickup-dialog-footer"><span>Выберите пункт на карте и подтвердите выбор в его карточке.</span></div></dialog>
