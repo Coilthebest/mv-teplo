@@ -36,6 +36,6 @@ async function main() {
     }catch{/* Publishing a fresh snapshot is safe if comparison is unavailable. */}
   }
   if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,`changed=${changed}\n`);
-  console.log(`Public site built: ${Math.min(5,rendered.count)} initial messages; ${rendered.ratingCount} confirmed ratings. Publish: ${changed}.`);
+  console.log(`Public site built: ${rendered.count} initial messages; ${rendered.ratingCount} confirmed ratings. Publish: ${changed}.`);
 }
 main().catch(error=>{console.error('Public build failed:',error.message);process.exitCode=1;});

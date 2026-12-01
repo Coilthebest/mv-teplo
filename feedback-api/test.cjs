@@ -7,7 +7,7 @@ const Module=require('node:module');
 const path=require('node:path');
 
 test('verified feedback: mail gate, replay, moderation, privacy and legacy replies',async()=>{
-  const mount=await fs.mkdtemp('/tmp/teplo-verified-');
+  const mount=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'teplo-verified-'));
   const env={TELEGRAM_BOT_TOKEN:'123:unit-test',FEEDBACK_EMAIL_FROM:'Teplo <noreply@mail.mv-teplo.ru>'};
   const emails=[],messages=[];let mailFails=false,telegramFails=false,allowDelete=false;
   const originalFetch=global.fetch;
@@ -44,7 +44,11 @@ test('verified feedback: mail gate, replay, moderation, privacy and legacy repli
     for(const change of [{email:'invalid'},{rating:0},{rating:6},{rating:1.5},{consent:false},{website:'spam'},{type:'invalid'}]){
       await assert.rejects(feedback.submit({...base,id:randomUUID(),...change},mount,env,'1'),{status:400});
     }
-    const first=await submit();
+    await assert.rejects(feedback.submit({...base,id:randomUUID(),photo:'data:image/svg+xml,test'},mount,env,'1'),{status:400});
+    const photo='data:image/jpeg;base64,'+Buffer.from('ffd8ffc0000b080001000101011100ffda0008010100003f0001ffd9','hex').toString('base64');
+    const first=await submit({photo});
+    await assert.rejects(raw.photo({id:first.id},mount,env),{status:404});
+    assert.equal((await raw.photo({id:first.id,adminToken},mount,env)).photo,photo);
     assert.equal(messages.length,0,'submission must not notify Telegram');
     assert.equal((await feedback.list(mount,env)).items.length,0);
     await assert.rejects(moderate(first.id,'publish'),{status:409});
@@ -56,6 +60,7 @@ test('verified feedback: mail gate, replay, moderation, privacy and legacy repli
     await moderate(first.id,'publish','Спасибо!');
     let result=await feedback.list(mount,env);
     assert.deepEqual(result.rating,{count:1,average:5});
+    assert.equal(result.items[0].photoId,first.id);assert.equal((await raw.photo({id:first.id},mount,env)).photo,photo);
     assert.equal(result.items[0].email,'a*****st@example.ru');
     assert.ok(!JSON.stringify(result).includes('annatest@example.ru'));
     assert.ok(!JSON.stringify(result).includes('expires'));

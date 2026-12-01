@@ -11,7 +11,7 @@ if(!route.test(source)||!fs.existsSync(path.join(destination,'telegram.js')))thr
 const listCall='feedback.list(mount,process.env)',authorizedList='feedback.list(mount,process.env,context?.token?.access_token)';
 const operationCall='feedback[operation](body,mount,process.env,ip)',authorizedOperation='feedback[operation](body,mount,process.env,ip,context?.token?.access_token)';
 if((!source.includes(listCall)&&!source.includes(authorizedList))||(!source.includes(operationCall)&&!source.includes(authorizedOperation)))throw Error('Feedback handler not recognized; nothing changed.');
-const updated=source.replace(route,"const feedbackRoutes = {feedback:'list','feedback-submit':'submit','feedback-verify':'verify','feedback-admin':'admin','feedback-moderation':'moderate'};")
+const updated=source.replace(route,"const feedbackRoutes = {feedback:'list','feedback-photo':'photo','feedback-submit':'submit','feedback-verify':'verify','feedback-admin':'admin','feedback-moderation':'moderate'};")
   .replace(listCall,authorizedList).replace(operationCall,authorizedOperation);
 new (require('node:vm').Script)(updated);
 fs.writeFileSync(entry,updated);

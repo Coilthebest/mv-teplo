@@ -41,9 +41,37 @@ function maskedEmail(email) {
   const start=Math.floor((local.length-5)/2);
   return local.slice(0,start)+'*****'+local.slice(start+5)+'@'+domain;
 }
+function reviewPhoto(value,type) {
+  if(value===undefined||value===null)return null;
+  const prefix='data:image/jpeg;base64,';
+  if(type!=='review'||typeof value!=='string'||value.length>400000||!value.startsWith(prefix))error(400,'Выберите фото подарка в формате JPEG.');
+  const bytes=Buffer.from(value.slice(prefix.length),'base64');
+  if(bytes.length<10||bytes.toString('base64')!==value.slice(prefix.length)||bytes.readUInt16BE(0)!==0xffd8||bytes.readUInt16BE(bytes.length-2)!==0xffd9)error(400,'Некорректное фото.');
+  let size=false,scan=false;
+  for(let i=2;i+4<bytes.length;){
+    if(bytes[i]!==255)break;
+    const tag=bytes[i+1],length=bytes.readUInt16BE(i+2);
+    if(length<2||i+2+length>bytes.length)break;
+    if((tag===192||tag===194)&&length>=8){
+      const height=bytes.readUInt16BE(i+5),width=bytes.readUInt16BE(i+7);
+      size=height>0&&width>0&&height<=960&&width<=960;
+    }
+    if(tag===218){scan=true;break;}i+=2+length;
+  }
+  if(!size||!scan)error(400,'Некорректный размер или формат фото.');
+  return {data:value,hash:crypto.createHash('sha256').update(bytes).digest('hex')};
+}
+async function photo(body,mount,env){
+  const {id}=body;if(!uuid.test(id||''))error(404,'Фото не найдено.');
+  const staff=(body.adminToken&&same(body.adminToken,adminToken(env)))||(body.signature&&same(body.signature,sign('teplo-feedback-v1:'+id,env)));
+  const entry=await read(file(mount,staff?'received':'published',id));
+  if(!entry?.photoHash||(!staff&&entry.hidden))error(404,'Фото не найдено.');
+  const data=await read(file(mount,'photos',id));if(!data||data.hash!==entry.photoHash)error(404,'Фото не найдено.');
+  return {photo:data.data};
+}
 function publicEntry(entry,reply='') {
   return {type:entry.type,name:entry.name,text:entry.text,date:entry.date,reply,email:maskedEmail(entry.email),
-    verified:Boolean(entry.verifiedAt),rating:entry.type==='review'&&Number.isInteger(entry.rating)?entry.rating:null};
+    photoId:entry.photoHash?entry.photoId:null,verified:Boolean(entry.verifiedAt),rating:entry.type==='review'&&Number.isInteger(entry.rating)?entry.rating:null};
 }
 async function files(mount,folder) {
   const names=await fs.readdir(path.join(mount,'feedback',folder)).catch(e=>{if(e.code==='ENOENT')return [];throw e;});
@@ -53,7 +81,7 @@ async function list(mount,env,iamToken) {
   const entries=await Promise.all((await files(mount,'published')).map(id=>read(file(mount,'published',id))));
   const items=entries.filter(e=>e&&!e.hidden).map(e=>publicEntry(e,e.reply||'')).sort((a,b)=>b.date.localeCompare(a.date));
   const rated=items.filter(e=>e.type==='review'&&e.verified&&e.rating>=1&&e.rating<=5);
-  return {version:2,verificationRequired:true,available:emailReady(env,iamToken)&&await telegram.ready(env),items,
+  return {version:2,reviewPhotos:true,verificationRequired:true,available:emailReady(env,iamToken)&&await telegram.ready(env),items,
     rating:{count:rated.length,average:rated.length?rated.reduce((sum,e)=>sum+e.rating,0)/rated.length:null}};
 }
 async function rateLimit(mount,scope) {
@@ -72,17 +100,19 @@ async function submit(body,mount,env,ip,iamToken) {
   const name=clean(body.name,50),text=clean(body.text,1000),email=clean(body.email,254).toLowerCase();
   if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email))error(400,'Укажите действующую электронную почту.');
   if(text.length<5)error(400,'Напишите хотя бы пять символов.');
+  const attachment=reviewPhoto(body.photo,type);
   const rating=type==='review'?Number(body.rating):null;
   if(type==='review'&&(!Number.isInteger(rating)||rating<1||rating>5))error(400,'Поставьте оценку от 1 до 5 звёзд.');
   if(!emailReady(env,iamToken))error(503,'Подтверждение почты пока недоступно. Попробуйте позже.');
   return locked(mount,id,async()=>{
     const target=file(mount,'received',id);let entry=await read(target);
-    if(entry&&(entry.email!==email||entry.type!==type||entry.text!==text||entry.name!==name||entry.rating!==rating))error(409,'Сообщение изменилось. Отправьте его заново.');
+    if(entry&&(entry.email!==email||entry.type!==type||entry.text!==text||entry.name!==name||entry.rating!==rating||(entry.photoHash||null)!==(attachment?.hash||null)))error(409,'Сообщение изменилось. Отправьте его заново.');
     if(entry&&entry.expires<Date.now())error(410,'Срок подтверждения истёк. Заполните форму заново.');
     if(entry?.emailSentAt)return {confirmationRequired:true};
     if(!entry){
       await rateLimit(mount,'ip:'+(ip||'unknown'));await rateLimit(mount,'email:'+email);
-      entry={type,name,text,email,rating,date:new Date().toISOString(),expires:Date.now()+86400000};await write(target,entry);
+      if(attachment)await write(file(mount,'photos',id),attachment);
+      entry={type,name,text,email,rating,...(attachment?{photoHash:attachment.hash,photoId:id}:{}),date:new Date().toISOString(),expires:Date.now()+86400000};await write(target,entry);
     }
     const url=site+'/feedback-confirm.html#'+id+'.'+confirmation(entry,id,env);
     const mailText='Вы оставили '+types[type].toLowerCase()+' на mv-teplo.ru. Чтобы передать сообщение мастерской, откройте ссылку и нажмите «Подтвердить отправку»:\n\n'+url+'\n\nСсылка действует 24 часа. Если вы не отправляли сообщение, проигнорируйте письмо.';
@@ -108,7 +138,7 @@ async function verify(body,mount,env) {
     if(!await read(file(mount,'delivered',id))){
       const url=site+'/feedback-admin.html#'+id+'.'+sign('teplo-feedback-v1:'+id,env);
       const dashboard=site+'/feedback-admin.html#admin.'+adminToken(env);
-      const message=types[entry.type]+' Teplo\nАвтор: '+(entry.name||'Гость')+'\nПочта подтверждена: '+entry.email+(entry.rating?'\nОценка: '+entry.rating+' из 5':'')+'\n\n'+entry.text;
+      const message=types[entry.type]+' Teplo\nАвтор: '+(entry.name||'Гость')+'\nПочта подтверждена: '+entry.email+(entry.rating?'\nОценка: '+entry.rating+' из 5':'')+(entry.photoHash?'\nС фото подарка · отправьте автору промокод на 20% на следующий заказ.':'')+'\n\n'+entry.text;
       const messageId=await telegram.sendMessage(message,env,{inline_keyboard:[[{text:'Открыть сообщение',url}],[{text:'Все отзывы и предложения',url:dashboard}]]});
       await write(file(mount,'delivered',id),{messageId});
     }
@@ -134,7 +164,7 @@ async function moderate(body,mount,env) {
       if(!globalAccess)error(403,'Для полного удаления откройте кабинет всех сообщений.');
       const previous=await read(publishedFile);
       if(previous&&!previous.hidden)await write(publishedFile,{...previous,hidden:true});
-      for(const targetFile of [publishedFile,file(mount,'delivered',id),target]){
+      for(const targetFile of [publishedFile,file(mount,'delivered',id),...(entry.photoHash?[file(mount,'photos',id)]:[]),target]){
         await fs.unlink(targetFile).catch(e=>{if(e.code!=='ENOENT')throw e;});
       }
       return {deleted:true};
@@ -153,4 +183,4 @@ async function moderate(body,mount,env) {
     return {entry,published:Boolean(published&&!published.hidden),reply:entry.reply||published?.reply||'',adminUrl:site+'/feedback-admin.html#admin.'+adminToken(env)};
   });
 }
-module.exports={list,submit,verify,admin,moderate,maskedEmail};
+module.exports={list,photo,submit,verify,admin,moderate,maskedEmail};

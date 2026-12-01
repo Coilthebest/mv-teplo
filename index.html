@@ -49,8 +49,8 @@
   <link rel="stylesheet" href="garland.css?v=wide-catalog1">
   <script src="garland.js?v=five-1" defer></script>
   <link rel="stylesheet" href="mobile-workshop.css?v=4">
-  <link rel="stylesheet" href="feedback.css?v=verified2">
-  <script src="feedback.js?v=prerender1" defer></script>
+  <link rel="stylesheet" href="feedback.css?v=gift-photo1">
+  <script src="feedback.js?v=gift-photo1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
   <script src="app.js?v=seller-docs1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
@@ -91,7 +91,8 @@
         <p class="eyebrow"><svg class="little-star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg> Из фотографии — в маленькое искусство</p>
         <h1 id="hero-title">Мгновения,<br>которые хочется<br><em>оставить рядом.</em></h1>
         <p class="hero-description">Подарки по вашим фотографиям: любимое фото станет тёплой иллюстрацией.<br class="desktop-break"> А иллюстрация — подарком, в котором есть вы.</p>
-        <a class="button button-primary" href="#constructor">Создать свою историю <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <div class="hero-review-actions"><a class="button button-primary" href="#constructor">Создать свою историю <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a class="reviews-jump" href="#feedback"><span aria-hidden="true">☆</span> Отзывы</a></div>
         <div class="hero-footnote"><span class="tiny-picture" aria-hidden="true">▧</span> Ваше фото. Ваша надпись. Ваш особенный момент.</div>
       </div>
       <div class="hero-art" aria-label="Примеры рисованных подарков по фотографии">
@@ -356,6 +357,14 @@
             <label><input type="radio" name="rating" value="4"><span aria-hidden="true">★</span><span class="sr-only">4 звезды</span></label>
             <label><input type="radio" name="rating" value="5"><span aria-hidden="true">★</span><span class="sr-only">5 звёзд</span></label>
           </div><output class="rating-choice" aria-live="polite">Выберите оценку</output></fieldset>
+          <div class="review-upload" hidden>
+            <label for="review-photo">Фото вашего подарка <span class="feedback-muted">(по желанию)</span></label>
+            <p>Добавьте фото к отзыву, и мы пришлём вам на почту промокод на скидку 20% на следующий заказ.</p>
+            <input id="review-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-formats">
+            <small id="photo-formats">JPG, PNG или WebP · до 12 МБ</small>
+            <img class="review-preview" alt="Выбранное фото подарка" hidden>
+            <button type="button" class="review-remove" hidden>Убрать фото</button>
+          </div>
           <label>Сообщение
             <textarea name="text" rows="3" minlength="5" maxlength="1000" required></textarea>
           </label>

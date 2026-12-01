@@ -12,7 +12,40 @@
   function element(tag,text,className) {
     const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
   }
-  function card(post) {
+  function enlarge(src) {
+    const dialog=document.createElement('dialog'),close=element('button','Закрыть'),img=document.createElement('img');
+    dialog.className='review-lightbox';dialog.setAttribute('aria-label','Фото подарка');img.alt='Фото подарка покупателя';img.src=src;
+    close.onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+    dialog.onclose=()=>dialog.remove();dialog.append(close,img);document.body.append(dialog);dialog.showModal();
+  }
+  const credentials=new WeakMap();
+  const photos=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      photos.unobserve(target);
+      async function load(){
+        try{
+          const data=await request('feedback-photo',{id:target.dataset.photoId,...credentials.get(target)});
+          if(!/^data:image\/jpeg;base64,/.test(data.photo))throw Error();
+          const img=new Image();img.alt='Фото подарка покупателя';img.src=data.photo;
+          target.replaceChildren(img);target.onclick=()=>enlarge(data.photo);
+        }catch{target.textContent='Загрузить фото ещё раз';target.onclick=load;}
+      }
+      load();
+    }
+  });
+  async function compressPhoto(file){
+    if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>12*1024*1024)throw Error('Выберите JPG, PNG или WebP до 12 МБ.');
+    const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Не удалось прочитать фото. Выберите другой файл.');});
+    try{
+      const scale=Math.min(1,960/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      for(const quality of [.8,.6,.4]){const data=canvas.toDataURL('image/jpeg',quality);if(data.length<=400000)return data;}
+      throw Error('Фото слишком детализированное. Выберите снимок меньшего размера.');
+    }finally{bitmap.close();}
+  }
+  function card(post,auth) {
     const article=element('article','','feedback-entry');
     article.append(element('h3',(names[post.type]||'Сообщение')+' · '+(post.name||'Гость')));
     if(post.type==='review'&&Number.isInteger(post.rating)&&post.rating>=1&&post.rating<=5){
@@ -21,6 +54,8 @@
     }
     if(post.email)article.append(element('p',post.email,'feedback-author-email'));
     const time=element('time',dateFormat.format(new Date(post.date)));time.dateTime=post.date;article.append(time,element('p',post.text));
+    if(post.photoId){const button=element('button','Фото подарка','review-photo');button.type='button';button.dataset.photoId=post.photoId;
+      button.setAttribute('aria-label','Увеличить фото подарка');if(auth)credentials.set(button,auth);article.append(button);photos.observe(button);}
     if(post.reply){const reply=element('div','','feedback-reply');reply.append(element('strong','Ответ Teplo'),element('p',post.reply));article.append(reply);}
     return article;
   }
@@ -28,8 +63,20 @@
     const send=form.querySelector('button[type="submit"]'),status=form.querySelector('.feedback-status');
     const stars=form.querySelector('.feedback-stars');
     let sending=false,draft=null,available=false;
+    const upload=form.querySelector('.review-upload'),input=upload?.querySelector('input'),preview=upload?.querySelector('img'),remove=upload?.querySelector('button');
+    let supportsPhoto=false,photo='',preparing=false,revision=0;
+    function clearPhoto(){revision++;photo='';preparing=false;if(input){input.value='';input.setCustomValidity('');preview.hidden=remove.hidden=true;preview.removeAttribute('src');}}
+    if(input){
+      input.onchange=async()=>{const file=input.files[0],job=++revision;photo='';preview.hidden=true;input.setCustomValidity('');remove.hidden=!file;
+        if(!file){clearPhoto();return;}preparing=true;send.disabled=true;
+        try{const data=await compressPhoto(file);if(job===revision){photo=data;preview.src=data;preview.hidden=false;}}
+        catch(e){if(job===revision){input.setCustomValidity(e.message);input.reportValidity();}}
+        finally{if(job===revision){preparing=false;send.disabled=sending||!available;}}};
+      remove.onclick=()=>{clearPhoto();send.disabled=sending||!available;};
+    }
     function update(){
       const isReview=form.elements.type.value==='review';
+      if(upload){upload.hidden=!isReview||!supportsPhoto;if(!isReview){clearPhoto();send.disabled=sending||!available;}}
       if(stars){
         stars.hidden=!isReview;
         form.querySelector('input[name="rating"]').required=isReview;
@@ -41,20 +88,21 @@
     }
     form.addEventListener('change',update);update();
     form.addEventListener('submit',async event=>{
-      event.preventDefault();if(sending||!available)return;
+      event.preventDefault();if(sending||preparing||!available)return;
       const fields=new FormData(form);
       const data={type:fields.get('type'),name:fields.get('name')||'',email:fields.get('email'),rating:fields.get('type')==='review'?Number(fields.get('rating')):null,text:fields.get('text'),website:fields.get('website')||'',consent:true};
+      if(photo&&data.type==='review')data.photo=photo;
       const key=JSON.stringify(data);if(draft?.key!==key)draft={key,id:crypto.randomUUID()};
       sending=true;send.disabled=true;delete status.dataset.error;status.textContent='Отправляем письмо подтверждения…';
       try{
         const result=await request('feedback-submit',{...data,id:draft.id});
         if(!result.confirmationRequired)throw Error('Подтверждение почты пока подключается. Попробуйте позже.');
         status.textContent='Письмо отправлено. Откройте ссылку в почте и подтвердите отправку. Проверьте также папку «Спам». Ссылка действует 24 часа.';
-        form.reset();draft=null;update();
+        clearPhoto();form.reset();draft=null;update();
       }catch(e){status.dataset.error='';status.textContent=e.message;}
       finally{sending=false;send.disabled=!available;}
     });
-    return value=>{
+    return (value,photoEnabled)=>{supportsPhoto=photoEnabled===true;update();
       available=value;send.disabled=!value;
       if(!value)status.textContent='Подтверждение почты подключается. Форма станет доступна после подключения.';
     };
@@ -62,11 +110,14 @@
   async function publicFeedback(){
     const setters=[...document.querySelectorAll('#feedback-form,#question-form')].map(setupForm);
     const list=document.querySelector('#feedback-list'),more=document.querySelector('#feedback-more');
-    let posts=[],shown=0;
+    let posts=[];
     const questionsPanel=document.querySelector('#customer-questions');
     questionsPanel.addEventListener('toggle',()=>{questionsPanel.querySelector('.question-summary-action').textContent=questionsPanel.open?'Скрыть вопросы −':'Открыть вопросы +';});
-    function next(){const batch=posts.slice(shown,shown+5);list.append(...batch.map(card));shown+=batch.length;more.hidden=shown>=posts.length;}
-    more.addEventListener('click',next);
+    const measure=()=>{const [first,second]=list.children;if(second){const height=first.getBoundingClientRect().height+second.getBoundingClientRect().height+parseFloat(getComputedStyle(list).rowGap);list.style.setProperty('--two-reviews',height+'px');}};
+    const observer=new ResizeObserver(measure);
+    function watch(){observer.disconnect();for(const node of [...list.children].slice(0,2))observer.observe(node);measure();}
+    list.setAttribute('tabindex','0');list.setAttribute('role','region');list.setAttribute('aria-label','Отзывы покупателей, список с прокруткой');
+    list.querySelectorAll('[data-photo-id]').forEach(node=>photos.observe(node));watch();
     try{
       const result=await request('feedback');
       posts=(result.items||[]).filter(p=>p.type!=='question');
@@ -75,14 +126,14 @@
       document.querySelector('#feedback-empty').textContent='Поделитесь впечатлениями — ваш отзыв может стать первым.';
       document.querySelector('#questions-empty').hidden=questions.length>0;
       document.querySelector('#questions-list').replaceChildren(...questions.map(card));
-      list.replaceChildren();shown=0;next();
+      list.replaceChildren(...posts.map(post=>card(post)));watch();more.hidden=true;
       const rated=posts.filter(p=>p.type==='review'&&p.verified&&Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5);
       const average=rated.length?rated.reduce((sum,p)=>sum+p.rating,0)/rated.length:0;
       document.querySelector('#feedback-average').textContent=rated.length?average.toFixed(1).replace('.',','):'—';
       document.querySelector('.feedback-rating .rating-stars').style.setProperty('--rating-percent',(average/5*100)+'%');
       const count=rated.length,word=count%10===1&&count%100!==11?'оценка':count%10>=2&&count%10<=4&&(count%100<12||count%100>14)?'оценки':'оценок';
       document.querySelector('#feedback-rating-count').textContent=count?`${count} ${word} · из 5`:'Пока нет подтверждённых оценок';
-      setters.forEach(set=>set(result.version===2&&result.verificationRequired===true&&result.available));
+      setters.forEach(set=>set(result.version===2&&result.verificationRequired===true&&result.available,result.reviewPhotos));
     }catch(e){
       // Keep published HTML reviews visible when the live service is unavailable.
       if(!list.children.length){const empty=document.querySelector('#feedback-empty');empty.hidden=false;empty.textContent='Не удалось обновить отзывы. Попробуйте позже.';}
@@ -111,7 +162,7 @@
       const visible=rows.filter(row=>filter.value==='all'||row.entry.type===filter.value);
       if(!visible.length)list.append(element('p','Сообщений пока нет.'));
       for(const row of visible){
-        const item=card({...row.entry,reply:row.reply});
+        const item=card({...row.entry,photoId:row.entry.photoHash?row.id:null,reply:row.reply},token?{adminToken:token}:{signature});
         item.append(element('p',row.published?'Опубликовано':row.entry.email&&!row.entry.verifiedAt?'Ожидает подтверждения почты':'Скрыто с сайта','moderation-state'));
         const label=element('label','Ответ Teplo');const reply=document.createElement('textarea');reply.value=row.reply;reply.maxLength=1000;reply.rows=3;label.append(reply);item.append(label);
         const actions=element('div','','feedback-actions');
