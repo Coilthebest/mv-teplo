@@ -6,7 +6,9 @@ window.startPayment = function(getCart, enablePromo) {
   const key='teplo-test-checkout-v1';
   const endpoint='https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=';
 
-  let busy=false, attempt;
+  const receiptEmail=document.querySelector('#receipt-email');
+  let live=false, busy=false, attempt;
+  document.addEventListener('teplo:cart-cleared',()=>{receiptEmail.value='';});
   try { attempt=JSON.parse(localStorage.getItem(key)); } catch {}
   async function request(route,data) {
     const res=await fetch(endpoint+route,{method:data?'POST':'GET',cache:'no-store',
@@ -62,6 +64,11 @@ window.startPayment = function(getCart, enablePromo) {
       await window.TeploCheckout.ready;
       const recipient=window.TeploCheckout.validate();
       if (!recipient.ok) throw Error('Заполните поля получателя.');
+      if(live){
+        receiptEmail.value=receiptEmail.value.trim();
+        if(!receiptEmail.reportValidity()){receiptEmail.focus();throw Error('Укажите электронную почту для кассового чека.');}
+        recipient.data.email=receiptEmail.value;
+      }
       const items=cart.rows.map(r=>r.product === 'garland' ? {
         product: r.product, qty: r.qty, format: r.format,
         artworks: r.artworks.map(({objectId, caption, year, yearLines}) => ({objectId, caption, year, yearLines}))
@@ -86,12 +93,15 @@ window.startPayment = function(getCart, enablePromo) {
   button.disabled=true;
   request('payment-config').then(async config=>{
     if (!config.enabled) throw Error();
+    live=config.mode==='live';
+    document.querySelector('#checkout-receipt').hidden=!live;
+    receiptEmail.required=live;
     if (config.promoCodes) enablePromo(code => request('promo-check', {code}));
     button.disabled=false;
     status.textContent='';
     note.hidden=false;
     note.textContent=config.mode==='live'
-      ? 'Оплата через СБП. После оплаты вы получите HD-копии.'
+      ? 'Оплата через ЮKassa. Кассовый чек придёт на указанную электронную почту.'
       : 'Сейчас ЮKassa принимает тестовые платежи без списания денег.';
     if (attempt?.order) {window.TeploCart.open();await run();}
   }).catch(()=>{status.textContent='Оплата временно недоступна. Попробуйте позже.';});

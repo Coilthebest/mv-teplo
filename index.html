@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="/legal.css">
   <script src="checkout-rules.js?v=pickup-eta1" defer></script>
   <script src="checkout.js?v=pickup-eta2" defer></script>
-  <script src="payment.js?v=1" defer></script>
+  <script src="payment.js?v=receipts1" defer></script>
   <script src="story-storage.js?v=1" defer></script>
   <script src="cart.js?v=promo-link1" defer></script>
   <link rel="stylesheet" href="illustration.css?v=mobile-workshop2">
@@ -465,6 +465,7 @@
             <p id="promo-status" role="status"></p>
           </div>
           <div class="recipient-fields"><div><label for="recipient-name">Ваше имя <span aria-hidden="true">*</span></label><input id="recipient-name" type="text" autocomplete="given-name" maxlength="80" placeholder="Как к вам обращаться" required aria-describedby="recipient-name-error"><p id="recipient-name-error" class="checkout-error" hidden></p></div><div><label for="recipient-phone">Телефон <span aria-hidden="true">*</span></label><input id="recipient-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="50" placeholder="+7 999 123-45-67" required aria-describedby="recipient-phone-error"><p id="recipient-phone-error" class="checkout-error" hidden></p></div></div>
+          <div id="checkout-receipt" class="recipient-fields" hidden><div><label for="receipt-email">Электронная почта для чека</label><input id="receipt-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.ru"></div></div>
           <div id="recipient-delivery" class="recipient-delivery">
             <div id="delivery-choice" hidden><label for="delivery-method">Способ доставки</label><select id="delivery-method"><option value="door">Бесплатная доставка до двери</option><option value="pickup">Пункт выдачи Яндекс Маркета</option></select></div>
             <div id="door-field" hidden><label for="door-address">Адрес доставки до двери</label><textarea id="door-address" maxlength="500" rows="2" autocomplete="street-address" aria-describedby="recipient-pickup-error" placeholder="Город, улица, дом, квартира"></textarea></div>
