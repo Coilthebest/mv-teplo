@@ -157,8 +157,8 @@ def main():
     missing = [key for key in required if not os.environ.get(key)]
     if missing:
         detail = "Missing GitHub Actions secrets: " + ", ".join(missing)
-        if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
-            print(detail)
+        if os.environ.get("GITHUB_EVENT_NAME") in ("schedule", "push"):
+            print(f"::notice::{detail}")
             return
         raise SetupError(detail)
     notify = telegram(os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"])

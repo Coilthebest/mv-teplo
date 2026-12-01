@@ -1,6 +1,11 @@
 name: Teplo mail to Telegram
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/mail_to_telegram.py'
+      - '.github/workflows/mail-to-telegram.yml'
   workflow_dispatch:
   schedule:
     - cron: '3-58/5 * * * *'
