@@ -15,7 +15,7 @@ function patch(source) {
       const raw=Buffer.from(event.body||'',event.isBase64Encoded?'base64':'utf8').toString();
       const data=JSON.parse(raw||'{}');
       const result=route==='generation-check'?workshop.challenge(event.requestContext?.identity?.sourceIp,process.env):
-        route==='order-track'?await workshop.customer(data):route==='order-office'?await workshop.manage(data,process.env):await workshop.credits(route,data,process.env);
+        route==='order-track'?await workshop.customer(data):route==='order-office'?await workshop.manage(data,process.env,context?.token?.access_token):await workshop.credits(route,data,process.env);
       return reply(200,JSON.stringify(result));
     } catch(e) {return reply(e.status||503,JSON.stringify({error:e.status?e.message:'Сервис временно недоступен.'}));}
   }
@@ -38,5 +38,6 @@ module.exports=patch;
 if(require.main===module) {
   const dir=process.argv[2],file=path.join(dir,'index.js');
   const output=patch(fs.readFileSync(file,'utf8'));new(require('node:vm').Script)(output);
+  fs.copyFileSync(path.join(__dirname,'yandex-shipping.cjs'),path.join(dir,'yandex-shipping.cjs'));
   fs.copyFileSync(path.join(__dirname,'service.cjs'),path.join(dir,'workshop.cjs'));fs.writeFileSync(file,output);
 }

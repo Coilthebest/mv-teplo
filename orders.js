@@ -18,6 +18,9 @@
   function card(r) {
     const el=node('article','','order-card');
     el.append(node('h2','Заказ № '+r.number),node('span',label(r.stage,r.method),'order-stage'));
+    const carrier=r.carrier||r.shipment?.status;
+    if(carrier?.description){el.querySelector('.order-stage').textContent=carrier.description;}
+    if(carrier?.url && /^https:\/\/dostavka\.yandex\.ru\/route\/[\w-]+\/?$/.test(carrier.url)){const link=node('a','Отследить в Яндексе');link.href=carrier.url;const line=node('p');line.append(link);el.append(line);}
     if(r.test)el.append(node('p','Тестовый заказ','order-meta'));
     return el;
   }
@@ -53,6 +56,9 @@
       }catch(e){message.textContent=safeMessage(e);}finally{select.disabled=button.disabled=false;}};
       box.append(select,button);el.append(box,message);
     }
+    if(r.shippingEnabled && r.method==='pickup' && r.test===false && (r.shipment?.requestId||r.shipment?.pending||(!r.receipt && r.stage==='preparing'))) {
+      el.append(shippingControls(r,(action,body)=>api('order-office',{...body,action,id:r.id,token}),node,safeMessage));
+    }
     if(r.method!=='digital' && r.test===false)el.append(receiptControls(r,el));
     const link=node('a','Макеты и HD-файлы');link.href='print-order.html#'+r.id;el.append(link);return el;
   }
@@ -87,7 +93,10 @@
     display();return section;
   }
   refresh.onclick=async()=>{refresh.disabled=true;notice.textContent='Загружаем заказы…';try{
-    const {rows}=await api('order-office',{action:'list',token});results.replaceChildren(...rows.map(ownerCard));notice.textContent='Оплаченных заказов · '+rows.length;
+    const {rows,shippingEnabled}=await api('order-office',{action:'list',token});
+    const origin=$('#shipping-origin');
+    if(origin){origin.hidden=!shippingEnabled;origin.onclick=async()=>{origin.disabled=true;try{const p=await api('order-office',{action:'shipping-origin',token});notice.textContent='Приём отправлений от ИП подтверждён: '+p.address;}catch(e){notice.textContent=safeMessage(e);}finally{origin.disabled=false;}};}
+    results.replaceChildren(...rows.map(ownerCard));notice.textContent='Оплаченных заказов · '+rows.length;
   }catch(e){notice.textContent=safeMessage(e);}finally{refresh.disabled=false;}};
   refresh.click();
 })();

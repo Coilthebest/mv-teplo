@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const mount = '/function/storage/teplo-hd';
 const bucket = 'https://storage.yandexcloud.net/mv-teplo-hd/';
+const shipping = require('./yandex-shipping.cjs');
 const stages = ['preparing','sent','delivered'];
 const numberPattern = /^[0-9a-f]{12}$/i;
 const secretPattern = /^[0-9a-f]{48}$/;
@@ -22,10 +23,10 @@ async function ids() {
   return (await fs.readdir(mount)).map(name=>/^test-order-([a-f0-9]{48})-paid\.json$/.exec(name)?.[1]).filter(Boolean);
 }
 async function record(id) {
-  const [order,progress,handover] = await Promise.all(['items','progress','handover'].map(kind => read(orderFile(id,kind))));
+  const [order,progress,handover,carrier] = await Promise.all(['items','progress','handover','shipping'].map(kind => read(orderFile(id,kind))));
   if(!order)return null;
   const method=order.recipient?.deliveryMethod || (order.items.some(row=>row.product!=='digital')?'pickup':'digital');
-  return {order,method,handover,number:id.slice(0,12).toUpperCase(),stage:method==='digital'?'digital':handover?'received':progress?.stage||'preparing'};
+  return {order,method,handover,shipping:carrier,number:id.slice(0,12).toUpperCase(),stage:method==='digital'?'digital':handover?'received':progress?.stage||'preparing'};
 }
 async function customer(body) {
   const phone=require('./checkout-rules').phone(body.phone),number=String(body.number||'').trim();
@@ -34,13 +35,14 @@ async function customer(body) {
   for(const id of matches) {
     const r=await record(id);
     if(r && require('./checkout-rules').phone(r.order.recipient.phone)===phone)
-      return {number:r.number,stage:r.stage,method:r.method,test:r.order.test};
+      return {number:r.number,stage:r.stage,method:r.method,test:r.order.test,carrier:r.shipping?.status};
   }
   fail(404,'Заказ с такими данными не найден.');
 }
-async function manage(body,env) {
+async function manage(body,env,iam) {
   if(!env.TELEGRAM_BOT_TOKEN || !same(body.token,sign('teplo-feedback-admin-v2',env.TELEGRAM_BOT_TOKEN)))
     fail(403,'Откройте кабинет по личной ссылке из Telegram.');
+  if(body.action==='shipping-origin') return shipping.origin(env);
   if(body.action==='list') {
     const rows=[];
     const all=await ids();
@@ -50,17 +52,20 @@ async function manage(body,env) {
       const recipient=r.order.recipient,pricing=require('./cart-pricing');
       const notice=await read(orderFile(id,'telegram-0'));
       rows.push({id,number:r.number,created:r.order.started,total:r.order.total,test:r.order.test,stage:r.stage,receipt:r.handover?.status,
+        shippingEnabled:Boolean(env.YANDEX_DELIVERY_TOKEN),shipment:r.shipping?{requestId:r.shipping.requestId,pending:Boolean(r.shipping.pending),notified:Boolean(r.shipping.notified),status:r.shipping.status}:null,
         notified:Boolean(notice?.messageId),method:r.method,name:recipient.name,phone:recipient.phone,address:recipient.pickup?.address||recipient.doorAddress||recipient.manualAddress||'',
         pack:r.order.pack,promo:r.order.promoCode,items:r.order.items.map(item=>({name:pricing.productName(item),marked:item.product==='tshirt' && item.unit*item.qty>(item.discount||0),format:item.format,color:item.shirtColor,
           qty:item.qty,caption:item.caption,year:item.year,amount:item.unit*item.qty-(item.discount||0)}))});
     }));
-    return {rows:rows.sort((a,b)=>b.created-a.created)};
+    return {shippingEnabled:Boolean(env.YANDEX_DELIVERY_TOKEN),rows:rows.sort((a,b)=>b.created-a.created)};
   }
-  if(!['update','handover','receipt-status'].includes(body.action)||!secretPattern.test(body.id))fail(400,'Проверьте заказ.');
+  if(!['update','handover','receipt-status','shipping-quote','shipping-book','shipping-label','shipping-status','shipping-notified'].includes(body.action)||!secretPattern.test(body.id))fail(400,'Проверьте заказ.');
   const paid=await read(orderFile(body.id,'paid'));
   if(!paid)fail(404,'Оплаченный заказ не найден.');
   const r=await record(body.id);
   if(!r||r.method==='digital')fail(400,'У электронного заказа нет доставки.');
+  if(body.action.startsWith('shipping-')) return shipping.handle({body,env,r,productName:require('./cart-pricing').productName,
+    change:fn=>mutate('test-order-'+body.id+'-shipping',iam,fn)});
   if(body.action!=='update')return handover(body,env,r,paid);
   if(!stages.includes(body.stage) || r.handover)fail(409,'Проверьте статус выдачи заказа.');
   if(r.method==='door' && body.stage==='delivered' && !r.order.test)fail(409,'Подтвердите выдачу кнопкой для чека.');
