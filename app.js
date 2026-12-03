@@ -839,6 +839,8 @@
     if (isDigital) $('#item-quantity').value = 1;
     $('#item-quantity').disabled = isDigital;
     $('#selected-price').textContent = P.money(price);
+    $('#magnet-upload-note').hidden = state.product !== 'magnet';
+    $('#physical-minimum-note').hidden = isDigital || state.product === 'garland';
     $('#preview-price').textContent = P.money(price * P.quantity($('#item-quantity').value));
     $('#digital-help').hidden = !isDigital;
     const action = state.editingCartId ? 'Обновить в корзине' : 'Добавить в корзину';

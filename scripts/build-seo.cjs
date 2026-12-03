@@ -19,7 +19,7 @@ for (const p of products) {
     {'@type':'Product','@id':`${url(p)}#product`,name:p.name,description:p.description,image:[`${origin}/assets/${p.image}`],brand:{'@type':'Brand',name:'Teplo'},offers},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Teplo',item:`${origin}/`},{'@type':'ListItem',position:2,name:p.short,item:url(p)}]}
   ]};
-  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит 6 × 9 см' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
+  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит любого размера' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
   const params = new URLSearchParams({product:p.product});
   if (p.material) params.set('material',p.material);
   if (p.format) params.set('format',p.format);
@@ -46,7 +46,7 @@ for (const p of products) {
 <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/#collection">Подарки</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.short)}</span></nav>
 <section class="product-hero" aria-labelledby="product-title">
 <figure class="product-photo ${p.product === 'digital' ? 'is-digital' : p.product === 'garland' ? 'is-garland' : ''}"><img src="/assets/${p.image}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" fetchpriority="high"><figcaption>Пример оформления. В вашем подарке будет ваша история.</figcaption></figure>
-<div class="product-info"><p class="eyebrow">Teplo · мастерская воспоминаний</p><h1 id="product-title">${esc(p.name)}</h1><p class="lead">${esc(p.lead)}</p><ul class="specs">${p.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><div class="prices">${priceHtml}</div><a class="button" href="${esc(order)}">${p.product === 'garland' ? 'Собрать свою гирлянду' : 'Создать свой подарок'}</a><p class="purchase-note">${p.product === 'digital' ? 'Можно заказать отдельно, без физических изделий.' : 'HD-копия иллюстрации — в подарок. '}<a href="#delivery">${p.product === 'digital' ? 'Как получить файл' : 'Условия заказа и доставки'}</a></p></div>
+<div class="product-info"><p class="eyebrow">Teplo · мастерская воспоминаний</p><h1 id="product-title">${esc(p.name)}</h1><p class="lead">${esc(p.lead)}</p><ul class="specs">${p.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><div class="prices">${priceHtml}</div>${p.product === 'digital' ? '' : '<p class="purchase-note">' + (p.product === 'garland' ? 'Можно заказать одну гирлянду.' : 'Заказ от 3 изделий — одинаковых или разных. С арт-гирляндой можно меньше.') + '</p>'}<a class="button" href="${esc(order)}">${p.product === 'garland' ? 'Собрать свою гирлянду' : 'Создать свой подарок'}</a><p class="purchase-note">${p.product === 'digital' ? 'Можно заказать отдельно, без физических изделий.' : 'HD-копия иллюстрации — в подарок. '}<a href="#delivery">${p.product === 'digital' ? 'Как получить файл' : 'Условия заказа и доставки'}</a></p></div>
 </section>
 <section class="story" aria-labelledby="story-title"><h2 id="story-title">${esc(p.heading)}</h2><div class="prose">${p.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section>
 </main>

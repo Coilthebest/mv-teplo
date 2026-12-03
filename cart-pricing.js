@@ -1,11 +1,11 @@
 /* All money is stored in kopeks. One source of truth for the catalogue and cart. */
 (function (root) {
   'use strict';
-  const prices = Object.freeze({ frame: 76000, paper: 35000, mattePaper: 38000, keychain: 65000, tshirt: 287000, digital: 49900 });
-  const magnets = Object.freeze({
-    '3 × 3 см': 60000, '5 × 5 см': 60000, '5 × 7 см': 60000, '5 × 9 см': 60000,
-    '7 × 10 см': 65000, '8 × 8 см': 60000, '10 × 10 см': 60000,
-    '7 × 5 см': 60000, '6 × 9 см (рекомендуем)': 60000, '10 × 7 см': 65000, '13 × 9 см': 70000, '15 × 10 см': 75000 });
+  const prices = Object.freeze({ frame: 76000, magnet: 57000, paper: 35000, mattePaper: 38000, keychain: 65000, tshirt: 287000, digital: 49900 });
+  const magnets = Object.freeze(Object.fromEntries([
+    '3 × 3 см', '5 × 5 см', '5 × 7 см', '5 × 9 см', '7 × 10 см', '8 × 8 см',
+    '10 × 10 см', '7 × 5 см', '6 × 9 см (рекомендуем)', '10 × 7 см', '13 × 9 см', '15 × 10 см'
+  ].map(format => [format, prices.magnet])));
   const garlands = Object.freeze({ 5: 89000, 10: 135000 });
   const packaging = Object.freeze({ ordinary: 0, gift: 37000 });
   const names = Object.freeze({ frame: 'Фото в рамке', magnet: 'Магнит акриловый (Premium)', keychain: 'Брелок', paper: 'Наклейка', garland: 'Арт-гирлянда воспоминаний', tshirt: 'Футболка', digital: 'Электронная версия в HD-качестве' });
@@ -14,7 +14,7 @@
   function unitPrice(item) {
     if (item.product === 'paper' && item.material === 'matte') return prices.mattePaper;
     if (item.product === 'garland') return Object.hasOwn(garlands, item.format) ? garlands[item.format] : 0;
-    return item.product === 'magnet' ? magnets[item.format] ?? magnets['6 × 9 см (рекомендуем)'] : prices[item.product] ?? 0;
+    return prices[item.product] ?? 0;
   }
   function productName(item) {
     if (item.product === 'paper' && item.material === 'matte') return 'Матовое фото без рамки';
