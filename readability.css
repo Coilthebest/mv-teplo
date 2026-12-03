@@ -350,10 +350,29 @@ input[type=text],select{font-size:16px}
 #promo-status{margin:.35rem 0;color:#71482c}
 #promo-chip{margin-top:.5rem}#remove-promo{border:0;background:transparent;text-decoration:underline;margin-left:.45em}
 
-#cart-packaging .packaging-photo {
-  display: block;
-  width: min(100%, 220px);
-  height: auto;
-  margin-top: .55rem;
-  border-radius: .45rem;
+#cart-packaging .paper-ordinary, .paper-heading {
+  display: flex; align-items: center; gap: .55rem; margin: 0;
+  color: #543825; font-size: .85rem;
 }
+#cart-packaging .paper-ordinary { padding: .65rem 0; border-bottom: 1px solid #e1d3c1; }
+#cart-packaging .paper-ordinary input { margin: 0; }
+.paper-heading { justify-content: space-between; padding: .85rem 0 .45rem; }
+.paper-heading strong, #cart-packaging .paper-ordinary strong { font-weight: 600; white-space: nowrap; }
+.paper-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .3rem; }
+#cart-packaging .paper-options label { position: relative; display: block; margin: 0; }
+.paper-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#cart-packaging .paper-options span {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: .32rem; min-height: 44px; padding: .25rem; box-sizing: border-box;
+  background: #fffaf3; border: 1px solid #d5c3ae; border-radius: .5rem;
+  color: #543825; font-size: .78rem;
+}
+.paper-options i { width: .8rem; height: .8rem; border-radius: 50%; }
+.swatch-pine { background: #214f40; }
+.swatch-kraft { background: #bd9161; }
+.swatch-navy { background: #28334e; }
+#cart-packaging .paper-options input:checked + span { background: #f9ecdc; border-color: #784b30; box-shadow: inset 0 0 0 1px #784b30; }
+#cart-packaging .paper-options input:focus-visible + span { outline: 2px solid #854c22; outline-offset: 2px; }
+.paper-preview { margin: .65rem 0 0; }
+.paper-preview img { display: block; width: 100%; max-width: 24rem; height: auto; margin: auto; border-radius: .6rem; }
+.paper-preview figcaption { margin-top: .4rem; color: #694b35; font-size: .8rem; text-align: center; }

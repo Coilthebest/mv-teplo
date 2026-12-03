@@ -32,15 +32,15 @@
   <link rel="stylesheet" href="tshirt.css?v=guides-eta">
   <script src="memories.js?v=tsaritsyno1" defer></script>
   <link rel="stylesheet" href="cart.css?v=digital-paper4">
-  <script src="cart-pricing.js?v=magnet-sizes2" defer></script>
+  <script src="cart-pricing.js?v=gift-paper" defer></script>
   <link rel="stylesheet" href="checkout.css?v=pickup-eta1">
-  <link rel="stylesheet" href="readability.css?v=pearl-badge2">
+  <link rel="stylesheet" href="readability.css?v=gift-paper">
   <link rel="stylesheet" href="/legal.css">
   <script src="checkout-rules.js?v=pickup-eta1" defer></script>
   <script src="checkout.js?v=pickup-eta2" defer></script>
-  <script src="payment.js?v=pickup-dispatch1" defer></script>
+  <script src="payment.js?v=gift-paper" defer></script>
   <script src="story-storage.js?v=1" defer></script>
-  <script src="cart.js?v=promo-link1" defer></script>
+  <script src="cart.js?v=gift-paper" defer></script>
   <link rel="stylesheet" href="illustration.css?v=generation-link1">
   <script src="illustration.js?v=routes2" defer></script>
   <script src="preview-mark.js" defer></script>
@@ -477,22 +477,14 @@
         </section><button type="button" id="clear-cart" class="cart-clear">Очистить корзину</button></div>
       <aside class="cart-summary" aria-label="Расчёт заказа"><h3>Всё сложилось</h3><fieldset id="cart-packaging">
         <legend>Упаковка на весь заказ</legend>
-        <label>
-          <input type="radio" name="cart-packaging" value="ordinary" checked>
-          <span>
-            <b>Обычная <strong>0 ₽</strong></b>
-            <small>Крафтовая коробка и пузырчатая плёнка</small>
-            <img class="packaging-photo" src="assets/packaging-ordinary.webp" alt="Крафтовая коробка с джутовой бечёвкой" width="480" height="480" loading="lazy" decoding="async">
-          </span>
-        </label>
-        <label>
-          <input type="radio" name="cart-packaging" value="gift">
-          <span>
-            <b>Подарочная VIP <strong>+370 ₽</strong></b>
-            <small>Бордовая бумага и атласная лента</small>
-            <img class="packaging-photo" src="assets/packaging-vip.webp" alt="Подарочная коробка в бордовой бумаге с атласным бантом" width="480" height="480" loading="lazy" decoding="async">
-          </span>
-        </label>
+        <label class="paper-ordinary"><input type="radio" name="cart-packaging" value="ordinary" checked><span>Обычная коробка</span><strong>0 ₽</strong></label>
+        <p class="paper-heading" id="gift-paper-heading">Подарочная бумага <strong>+370 ₽</strong></p>
+        <div class="paper-options" role="group" aria-labelledby="gift-paper-heading">
+          <label><input type="radio" name="cart-packaging" value="gift-gingerbread" aria-label="Зелёная с пряниками"><span><i class="swatch-pine"></i>Пряники</span></label>
+          <label><input type="radio" name="cart-packaging" value="gift-kraft" aria-label="Крафт с новогодними носочками"><span><i class="swatch-kraft"></i>Крафт</span></label>
+          <label><input type="radio" name="cart-packaging" value="gift-stars" aria-label="Синяя с золотыми ёлками"><span><i class="swatch-navy"></i>Ёлки</span></label>
+        </div>
+        <figure class="paper-preview"><img id="cart-paper-preview" src="assets/packaging-ordinary.webp" alt="Крафтовая коробка с бечёвкой" width="480" height="480" loading="lazy" decoding="async"><figcaption id="cart-paper-caption" aria-live="polite">Крафтовая коробка и пузырчатая плёнка</figcaption></figure>
       </fieldset><div id="cart-discounts" class="cart-discounts"></div><dl class="cart-totals"><div><dt>Товары</dt><dd id="cart-subtotal"></dd></div><div id="cart-discount-row"><dt>Скидки и подарки</dt><dd id="cart-discount"></dd></div><div id="cart-pack-row"><dt>Упаковка</dt><dd id="cart-pack-cost"></dd></div><div id="cart-delivery-row"><dt>Доставка <small class="cart-shipping-method">до ПВЗ Яндекс Маркета</small></dt><dd>0 ₽</dd></div><div class="cart-grand-total"><dt>Итого</dt><dd id="cart-total" aria-live="polite"></dd></div></dl><p id="cart-gifts" class="cart-gifts"></p>
         <nav class="cart-legal-links" aria-label="Информация перед оплатой">
           <a href="/offer.html" target="_blank" rel="noopener">Условия заказа и возврата</a>

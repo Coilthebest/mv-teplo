@@ -10,6 +10,14 @@
   const signature = item => JSON.stringify([item.artworkKey, item.product, item.material, item.format,item.shirtColor,printSpec(item)]);
   let promo = null;
   const calculation = () => P.calculate(items, pack, promo);
+  const paperPreview = $('#cart-paper-preview');
+  function showPaper(selected) {
+    const gift = Object.hasOwn(P.giftPapers, selected);
+    const image = gift ? 'assets/' + selected + '.jpg' : 'assets/packaging-ordinary.webp';
+    if (paperPreview.getAttribute('src') !== image) paperPreview.src = image;
+    paperPreview.alt = gift ? 'Подарок в бумаге «' + P.giftPapers[selected] + '»' : 'Крафтовая коробка с бечёвкой';
+    $('#cart-paper-caption').textContent = gift ? P.giftPapers[selected] : 'Крафтовая коробка и пузырчатая плёнка';
+  }
   const thingWord = n => ({ one: 'вещь', few: 'вещи', many: 'вещей', other: 'вещи' })[new Intl.PluralRules('ru-RU').select(n)];
   const records = TeploStore('teplo-cart', 'cart');
   function persist(items, pack) {
@@ -75,6 +83,7 @@
     $('.cart-progress p').hidden = !c.physicalCount || hasGarland;
     $('#cart-packaging').hidden = !c.physicalCount;
     document.querySelectorAll('input[name="cart-packaging"]').forEach(input => { input.checked = input.value === pack; });
+    showPaper(pack);
     $('#cart-discounts').innerHTML = c.promotions.map(p => `<p><b>−${p.rate}% · ${esc(p.name)}${p.count > 1 ? ` × ${p.count}` : ''}</b><span>−${P.money(p.discount)}</span></p>`).join('');
     if (c.physicalCount && !c.promotions.length) $('#cart-discounts').innerHTML = '<p class="cart-promo-hint">Рамка, магнит и брелок дают −10% на всю корзину. Добавьте футболку, и скидка вырастет до 15%.</p>';
     $('#cart-subtotal').textContent = P.money(c.subtotal);
@@ -142,8 +151,10 @@
     } catch { notice('Не удалось сохранить изменение. Освободите место в браузере и попробуйте снова.'); render(); }
   });
   $('#cart-packaging').addEventListener('change', async event => {
-    if (!Object.hasOwn(P.packaging, event.target.value)) return;
-    try { await transact(list => ({ items: list, pack: event.target.value })); }
+    const selected = event.target.value;
+    if (!Object.hasOwn(P.packaging, selected)) return;
+    showPaper(selected);
+    try { await transact(list => ({ items: list, pack: selected })); }
     catch { notice('Не удалось сохранить упаковку. Попробуйте снова.'); render(); }
   });
   $('#clear-cart').addEventListener('click', async () => {
@@ -155,7 +166,7 @@
       const saved = await records('get', 'current');
       if (saved?.version === 1 && Array.isArray(saved.items)) {
         items = saved.items.filter(validItem).slice(0, 50);
-        pack = saved.pack === 'gift' ? 'gift' : 'ordinary';
+        pack = saved.pack === 'gift' ? 'gift-gingerbread' : Object.hasOwn(P.giftPapers, saved.pack) ? saved.pack : 'ordinary';
       }
     } catch {
       $('#cart-storage-note').textContent = 'Хранилище браузера недоступно. Корзина работает до закрытия или обновления этой страницы.';
@@ -235,5 +246,9 @@
     }
     schedule(true);
   }
-  window.startPayment(() => ({ ...calculation(), pack, promoCode: promo?.code, promoDraft: !!input.value.trim() }), enablePromo);
+  window.startPayment(async () => {
+    await queue;
+    const totals = calculation();
+    return { ...totals, pack: totals.physicalCount ? pack : 'ordinary', promoCode: promo?.code, promoDraft: !!input.value.trim() };
+  }, enablePromo);
 })();

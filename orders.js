@@ -42,7 +42,7 @@
       node('p',[r.name,r.phone,r.address].filter(Boolean).join(' · ')));
     for(const item of r.items)items.append(node('li',[item.name+' × '+item.qty,item.format,item.color,item.caption,item.year,money(item.amount)].filter(Boolean).join(' · ')));
     el.append(items,node('p',r.notified?'Telegram · уведомление отправлено':'Telegram · отправка пока не подтверждена','order-meta'));
-    if(r.method!=='digital')el.append(node('p','Упаковка · '+(r.pack==='gift'?'подарочная':'обычная')));
+    if(r.method!=='digital')el.append(node('p','Упаковка · '+window.TeploPricing.packagingLabel(r.pack)));
     if(r.promo)el.append(node('p','Промокод · '+r.promo));
     if(r.method!=='digital' && !r.receipt) {
       const box=node('div','','order-update'),select=node('select'),button=node('button','Сохранить статус'),message=node('p');

@@ -41,7 +41,11 @@ window.startPayment = function(getCart, enablePromo) {
     busy=true;button.disabled=true;
     try {
       if (attempt?.order) {await check();return}
-      const cart=getCart();
+      const cart=await getCart();
+      if (Object.hasOwn(window.TeploPricing.giftPapers,cart.pack) && !paperOptionsReady) {
+        paperOptionsReady=(await request('payment-config')).giftPapers === true;
+        if (!paperOptionsReady) throw Error('Заказ с выбранной бумагой пока недоступен. Выберите обычную упаковку или вернитесь позже.');
+      }
       if (cart.promoDraft) throw Error('Дождитесь проверки промокода или очистите поле, чтобы продолжить.');
       const outdated = cart.rows.find(row => row.product === 'garland'
         ? row.artworks.some(art => !art.objectId)
@@ -97,9 +101,11 @@ window.startPayment = function(getCart, enablePromo) {
   }
   button.addEventListener('click',run);
   button.disabled=true;
+  let paperOptionsReady=false;
   request('payment-config').then(async config=>{
     if (!config.enabled) throw Error();
     live=config.mode==='live';
+    paperOptionsReady=config.giftPapers === true;
     document.querySelector('#checkout-receipt').hidden=!live;
     receiptEmail.required=live;
     if (config.promoCodes) enablePromo(code => request('promo-check', {code}));

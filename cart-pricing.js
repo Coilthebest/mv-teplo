@@ -7,7 +7,18 @@
     '7 × 10 см': 65000, '8 × 8 см': 57000, '10 × 10 см': 57000,
     '7 × 5 см': 57000, '6 × 9 см (рекомендуем)': 57000, '10 × 7 см': 65000, '13 × 9 см': 70000, '15 × 10 см': 75000 });
   const garlands = Object.freeze({ 5: 89000, 10: 135000 });
-  const packaging = Object.freeze({ ordinary: 0, gift: 37000 });
+  const giftPapers = Object.freeze({
+    'gift-gingerbread': 'Зелёная с пряниками',
+    'gift-kraft': 'Крафт с новогодними носочками',
+    'gift-stars': 'Синяя с золотыми ёлками',
+  });
+  const giftPrice = 37000;
+  const packaging = Object.freeze({ ordinary: 0, gift: giftPrice,
+    ...Object.fromEntries(Object.keys(giftPapers).map(id => [id, giftPrice])) });
+  function packagingLabel(pack) {
+    if (Object.hasOwn(giftPapers, pack)) return 'Подарочная · ' + giftPapers[pack];
+    return pack === 'gift' ? 'Подарочная VIP' : 'Обычная';
+  }
   const names = Object.freeze({ frame: 'Фото в рамке', magnet: 'Магнит акриловый (Premium)', keychain: 'Брелок', paper: 'Наклейка', garland: 'Арт-гирлянда воспоминаний', tshirt: 'Футболка', digital: 'Электронная версия в HD-качестве' });
   const quantity = value => Math.max(1, Math.min(99, Math.trunc(Number(value)) || 1));
   const money = value => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(value / 100);
@@ -62,7 +73,7 @@
     const missing = physicalCount && !types.has('garland') ? Math.max(0, 3 - physicalCount) : 0;
     return { rows, physicalCount, digitalCount: rows.length - physical.length, giftCount: artworkKeys.size, promotions, subtotal, discount, packagingCost, total, missing, canOrder: rows.length > 0 && missing === 0 };
   }
-  const api = Object.freeze({ prices, magnets, garlands, packaging, names, quantity, money, unitPrice, productName, calculate });
+  const api = Object.freeze({ prices, magnets, garlands, packaging, giftPapers, packagingLabel, names, quantity, money, unitPrice, productName, calculate });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.TeploPricing = api;
 })(typeof window === 'undefined' ? globalThis : window);
