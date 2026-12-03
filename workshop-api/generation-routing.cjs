@@ -75,24 +75,32 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       outcome={phase:posting?'uncertain':'poll',errors,next:now()+Math.min(60000,errors*5000)};
     }
     const saved=await observe(id,channel,task.claim,outcome);
+    if(outcome.art && saved.winner===outcome.art) console.info(JSON.stringify({
+      provider:'AnyModel',event:'image_ready',channel,elapsedMs:now()-saved.created
+    }));
     if(outcome.art && saved.winner!==outcome.art && discardImage) await discardImage(outcome.art);
     return saved;
   }
-  function needsBackup(s) {
-    return !s.backup && (s.primary.phase==='uncertain' ||
-      s.primary.phase==='poll' && s.primary.errors>=threshold);
+  function backupAt(state) {
+    if (state.backup) return Infinity;
+    const primary = state.primary;
+    if (primary.phase === 'uncertain') return primary.next;
+    if (primary.phase !== 'poll') return Infinity;
+    const slowAt = state.created + 60000;
+    return primary.errors >= threshold ? Math.min(primary.next, slowAt) : slowAt;
   }
   const newTask = claim => ({phase:'starting',claim,errors:0,next:now()+65000});
   async function reply(state) {
     if (state.winner) return {status:'completed',...await loadImage(state.winner)};
-    if (needsBackup(state) && state.primary.next <= now()) return pending(1,{needsSource:true});
+    const fallbackDue = backupAt(state);
+    if (fallbackDue <= now()) return pending(1,{needsSource:true});
     const tracks=[state.primary,state.backup].filter(Boolean);
-    if (tracks.every(task=>['failed','uncertain'].includes(task.phase)) && !needsBackup(state)) {
+    if (tracks.every(task=>['failed','uncertain'].includes(task.phase)) && fallbackDue === Infinity) {
       await release(state.reservation);
       throw failure(422,'Сервисы не вернули рисунок. Попытка Teplo возвращена.','generation_failed');
     }
     const due=tracks.filter(t=>['poll','starting'].includes(t.phase)).map(t=>t.next);
-    if(needsBackup(state)) due.push(state.primary.next);
+    due.push(fallbackDue);
     return pending(waitUntil(Math.min(...due)),{backupActive:!!state.backup});
   }
   return async function handle(id, input) {
@@ -132,18 +140,21 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
     const tasks=await store.update(id,old=>{
       if(old.winner)return null;
       const s={...old};let changed=false;
-      if(input.action==='fallback' && input.image && needsBackup(s) && s.primary.next<=now()){
+      if(input.action==='fallback' && input.image && backupAt(s)<=now()){
         s.backup=newTask(claim);changed=true;
       }
       for(const k of ['primary','backup']){
         const t=s[k];
-        if(t?.phase==='poll' && t.next<=now() && !(k==='primary' && needsBackup(s) && !s.backup)){
+        if(t?.phase==='poll' && t.next<=now() && !(k==='primary' && backupAt(s)<=now())){
           s[k]={...t,claim,next:now()+65000};changed=true;
         }
       }
       return changed?s:null;
     });
     const channels = ['primary','backup'].filter(k => tasks[k]?.claim === claim);
+    if(channels.includes('backup') && !tasks.backup.url) console.info(JSON.stringify({
+      provider:'AnyModel',event:'backup_started',elapsedMs:now()-tasks.created
+    }));
     if (!channels.length) return reply(tasks);
     if (channels.length === 1) {
       const channel = channels[0];

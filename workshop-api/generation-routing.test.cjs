@@ -21,14 +21,37 @@ test('Location, HTTP-date Retry-After, queued and in_progress on 200, reload and
   const f=fixture(async(url,options)=>{
     if(options?.method==='POST'){creates++;return resp(202,{id:'different-id'},{Location:primaryUrl,'Retry-After':new Date(1_800_000_020_000).toUTCString()});}
     assert.equal(url,primaryUrl);checks++;
-    return checks===3?resp(200,{art:'main'}):resp(200,{status:checks===1?'queued':'in_progress'},{'Retry-After':'22'});
+    return checks===3?resp(200,{art:'main'}):resp(200,{status:checks===1?'queued':'in_progress'},{'Retry-After':'19'});
   });
   assert.equal((await f.call(poll)).needsStart,true);
   assert.equal((await f.call(start)).retryAfter,20);
   await f.call(start);f.tick(19);await f.call(poll);assert.equal(checks,0);
-  f.tick(1);await f.call(poll);f.tick(22);await f.call(poll);f.tick(22);
+  f.tick(1);await f.call(poll);f.tick(19);await f.call(poll);f.tick(19);
   assert.equal((await f.call(poll)).art,'main');
   assert.equal((await f.call(start)).art,'main');assert.equal(creates,1);assert.equal(f.credits(),1);
+});
+test('slow queue starts one backup after a minute without polling the primary early',async()=>{
+  const posts=[];let primaryChecks=0;
+  const f=fixture(async(url,options)=>{
+    if(options?.method==='POST'){
+      const body=JSON.parse(options.body);posts.push(body.model);
+      return resp(202,{}, {Location:posts.length===1?primaryUrl:reserveUrl,'Retry-After':'5'});
+    }
+    if(url===primaryUrl){
+      primaryChecks++;
+      return resp(200,{status:'in_progress'},{'Retry-After':'180'});
+    }
+    return resp(200,{art:'fast-backup'});
+  });
+  await f.call(start);f.tick(5);
+  assert.equal((await f.call(poll)).retryAfter,55);
+  f.tick(54);assert.equal((await f.call(backup)).needsSource,undefined);
+  assert.equal(posts.length,1);f.tick(1);
+  assert.equal((await f.call(poll)).needsSource,true);
+  await Promise.all([f.call(backup),f.call(backup)]);
+  f.tick(5);assert.equal((await f.call(poll)).art,'fast-backup');
+  assert.equal(primaryChecks,1);assert.deepEqual(posts,['gpt-image-2','flow/nano-banana-2']);
+  assert.equal(f.credits(),1);
 });
 test('503 and 504 trigger one backup, identical inputs, no high quality setting; winner survives simultaneous checks',async()=>{
   const calls=[];let checks=0;

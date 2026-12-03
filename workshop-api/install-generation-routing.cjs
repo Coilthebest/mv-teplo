@@ -70,7 +70,7 @@ function install(source){
   const route=require('./generation-routing.cjs');
   function replace(a,b){if(source.split(a).length!==2)throw Error('Unexpected function source: '+a.slice(0,70));source=source.replace(a,()=>b);}
   replace('    async fetch(request, env = {}) {','    generationPrompt:stylePrompt,\n    async fetch(request, env = {}) {');
-  replace('test: localTest });','test: localTest, routingVersion:2, firstReady:true });');
+  replace('test: localTest });','test: localTest, routingVersion:2, firstReady:true, backupAfterSeconds:60 });');
   replace("  const workshop=require('./workshop.cjs');",`  const workshop=require('./workshop.cjs');
   if(route==='generation-route'){
     if(method!=='POST')return reply(405,'{}');
