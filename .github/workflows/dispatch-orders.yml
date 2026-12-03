@@ -49,4 +49,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEPLO_MAIL_PASSWORD: ${{ secrets.TEPLO_MAIL_PASSWORD }}
-        run: node .github/scripts/dispatch-orders.cjs
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            node .github/scripts/dispatch-orders.cjs --check
+          else
+            node .github/scripts/dispatch-orders.cjs
+          fi

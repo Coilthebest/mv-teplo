@@ -67,21 +67,29 @@ function pointId(address) {
   return / · ПВЗ ([0-9a-f]{32}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.exec(address||'')?.[1];
 }
 async function run(){
+  const checkOnly=process.argv.includes('--check');
   if(!env.YANDEX_DELIVERY_TOKEN){console.log('Waiting for the delivery credential.');return;}
+  console.log('Delivery credential present.');
   const state=journal('read');
   const save=()=>journal('save',state);
   const once=async(obj,key,fn)=>{if(!obj[key]){await fn();obj[key]=true;save();}};
-  if(!state.started){
+  if(!state.started||checkOnly){
     let source;
     try{source=await carrier.origin(env);}
     catch(e){
+      console.error('Pickup point check failed:', e.status||'connection', e.status ? e.message : 'network');
       await once(state,'setupError',()=>telegram('Teplo: подключение доставки требует проверки. '+(e.status?e.message:'Яндекс временно недоступен.')));
       throw Error('Origin check failed');
     }
-    await telegram('Яндекс Доставка для Teplo подключена. Яндекс подтвердил приём отправлений от ИП: '+source.address+'.');
-    state.started=Date.now();state.orders={};save();
+    console.log('Business drop-off verified at the configured origin.');
+    if(!state.started){
+      await telegram('Яндекс Доставка для Teplo подключена. Яндекс подтвердил приём отправлений от ИП: '+source.address+'.');
+      state.started=Date.now();state.orders={};save();
+      console.log('Activation notification delivered.');
+    }
   }
   const {rows}=await office('list');
+  if(checkOnly){console.log('Order office reachable. Read-only check complete.');return;}
   let failed=0, matched=false;
   for(const row of rows){
     if(row.test!==false||row.method!=='pickup'||!Number.isFinite(row.created)||row.created<state.started)continue;
