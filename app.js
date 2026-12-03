@@ -840,6 +840,7 @@
     $('#item-quantity').disabled = isDigital;
     $('#selected-price').textContent = P.money(price);
     $('#magnet-upload-note').hidden = state.product !== 'magnet';
+    if (state.product === 'magnet') $('#magnet-upload-price').textContent = P.money(price);
     $('#physical-minimum-note').hidden = isDigital || state.product === 'garland';
     $('#preview-price').textContent = P.money(price * P.quantity($('#item-quantity').value));
     $('#digital-help').hidden = !isDigital;

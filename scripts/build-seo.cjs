@@ -19,7 +19,7 @@ for (const p of products) {
     {'@type':'Product','@id':`${url(p)}#product`,name:p.name,description:p.description,image:[`${origin}/assets/${p.image}`],brand:{'@type':'Brand',name:'Teplo'},offers},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Teplo',item:`${origin}/`},{'@type':'ListItem',position:2,name:p.short,item:url(p)}]}
   ]};
-  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит любого размера' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
+  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит 6 × 9 см' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
   const params = new URLSearchParams({product:p.product});
   if (p.material) params.set('material',p.material);
   if (p.format) params.set('format',p.format);
