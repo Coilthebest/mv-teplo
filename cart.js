@@ -15,7 +15,7 @@
     const gift = Object.hasOwn(P.giftPapers, selected);
     const image = gift ? 'assets/' + selected + '.jpg' : 'assets/packaging-ordinary.webp';
     if (paperPreview.getAttribute('src') !== image) paperPreview.src = image;
-    paperPreview.alt = gift ? 'Подарок в бумаге «' + P.giftPapers[selected] + '»' : 'Крафтовая коробка с бечёвкой';
+    paperPreview.alt = gift ? 'Подарочная упаковка «' + P.giftPapers[selected] + '»' : 'Крафтовая коробка с бечёвкой';
     $('#cart-paper-caption').textContent = gift ? P.giftPapers[selected] : 'Крафтовая коробка и пузырчатая плёнка';
   }
   const thingWord = n => ({ one: 'вещь', few: 'вещи', many: 'вещей', other: 'вещи' })[new Intl.PluralRules('ru-RU').select(n)];

@@ -44,7 +44,7 @@ window.startPayment = function(getCart, enablePromo) {
       const cart=await getCart();
       if (Object.hasOwn(window.TeploPricing.giftPapers,cart.pack) && !paperOptionsReady) {
         paperOptionsReady=(await request('payment-config')).giftPapers === true;
-        if (!paperOptionsReady) throw Error('Заказ с выбранной бумагой пока недоступен. Выберите обычную упаковку или вернитесь позже.');
+        if (!paperOptionsReady) throw Error('Подарочная упаковка пока недоступна. Выберите обычную упаковку или вернитесь позже.');
       }
       if (cart.promoDraft) throw Error('Дождитесь проверки промокода или очистите поле, чтобы продолжить.');
       const outdated = cart.rows.find(row => row.product === 'garland'
