@@ -74,6 +74,12 @@ window.startPayment = function(getCart, enablePromo) {
         artworks: r.artworks.map(({objectId, caption, year, yearLines}) => ({objectId, caption, year, yearLines}))
       } : {product:r.product,qty:r.qty,printLayout:r.printLayout,format:r.format,shirtColor:r.shirtColor,
         material:r.material,objectId:r.sealedArtwork?.objectId,caption:r.caption,year:r.year,yearLines:r.yearLines,photoHash:r.photoHash});
+      // The order office exposes the destination address. Keep the widget's exact station ID with it for dispatch.
+      const point=recipient.data.pickup;
+      if(live && point && /^(?:[0-9a-f]{32}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.test(point.id)){
+        const suffix=' · ПВЗ '+point.id;
+        point.address=point.address.slice(0,500-suffix.length)+suffix;
+      }
       const order={items,pack:cart.pack,total:cart.total,promoCode:cart.promoCode,recipient:recipient.data};
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(order)));
       const fingerprint=Array.from(new Uint8Array(digest)).join('-');

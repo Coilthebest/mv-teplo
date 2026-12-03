@@ -1,0 +1,52 @@
+name: Teplo Yandex Delivery
+on:
+  workflow_dispatch:
+    inputs:
+      reference:
+        description: 'Код оформления из Telegram (пусто — обычная проверка)'
+        required: false
+      parcel:
+        description: 'Д × Ш × В в см / вес в г (пример 18x13x4/250)'
+        required: false
+      ready:
+        description: 'Сдача по Москве в формате ГГГГ-ММ-ДДTЧЧ:ММ'
+        required: false
+      max_rub:
+        description: 'Максимальный тариф, ₽. Запуск подтверждает отправку в пределах суммы.'
+        required: false
+  schedule:
+    - cron: '1-56/5 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/dispatch-*'
+      - '.github/scripts/shipment_journal.py'
+      - '.github/workflows/dispatch-orders.yml'
+      - 'workshop-api/yandex-shipping.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: teplo-corporate-dispatch
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node --test workshop-api/yandex-shipping.test.cjs .github/scripts/dispatch-orders.test.cjs
+      - run: python3 -m py_compile .github/scripts/shipment_journal.py
+      - name: Process confirmed payments
+        env:
+          INPUT_REFERENCE: ${{ inputs.reference }}
+          INPUT_PARCEL: ${{ inputs.parcel }}
+          INPUT_READY: ${{ inputs.ready }}
+          INPUT_MAX_RUB: ${{ inputs.max_rub }}
+          YANDEX_DELIVERY_TOKEN: ${{ secrets.YANDEX_DELIVERY_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEPLO_MAIL_PASSWORD: ${{ secrets.TEPLO_MAIL_PASSWORD }}
+        run: node .github/scripts/dispatch-orders.cjs
