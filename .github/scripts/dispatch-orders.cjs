@@ -46,9 +46,9 @@ function physicalItems(row) {
   });
 }
 function matches(row,items,rule) {
-  return items.length>0 && Number.isInteger(rule.weightGrams) && rule.weightGrams>0 &&
-    Number.isInteger(rule.maxUnits) && items.reduce((n,i)=>n+i.qty,0)<=rule.maxUnits &&
-    items.every(i=>rule.products.includes(i.product)) && rule.packaging.includes(row.pack);
+  if(!items.length||!Number.isInteger(rule.weightGrams)||rule.weightGrams<=0||!rule.packaging.includes(row.pack))return false;
+  const count=items.reduce((n,i)=>n+i.qty,0);
+  return rule.assortments.some(group=>count<=group.maxUnits && items.every(i=>group.products.includes(i.product)));
 }
 function readyAt(now,days,hour) {
   const msk=new Date(now+3*3600000);

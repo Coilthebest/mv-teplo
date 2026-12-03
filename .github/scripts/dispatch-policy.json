@@ -2,12 +2,25 @@
   "lengthCm": 18,
   "widthCm": 13,
   "heightCm": 4,
-  "weightGrams": null,
-  "products": [],
+  "weightGrams": 2000,
   "packaging": [
     "ordinary"
   ],
-  "maxUnits": 0,
+  "assortments": [
+    {
+      "products": [
+        "magnet",
+        "keychain"
+      ],
+      "maxUnits": 20
+    },
+    {
+      "products": [
+        "tshirt"
+      ],
+      "maxUnits": 1
+    }
+  ],
   "days": 1,
   "hourMoscow": 12,
   "maxRubles": null
