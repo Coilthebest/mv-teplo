@@ -505,19 +505,33 @@
       if (!aiConfig.ready || aiConfig.test) throw new Error('Не удалось подключиться к генерации. Попробуйте ещё раз.');
       if (state.job) aiStatus('Продолжаем обработку вашего фото. Обычно рисунок готов за 1–2 минуты.');
       let pollFailures = 0;
+      if (!state.job && aiConfig.routingVersion === 2) {
+        state.job = AI.prepareJob(state.upload);
+        await persistDraft();
+      }
+      const routed = state.job?.version === 2;
       let response = state.job ? { status: 'processing', job: state.job, retryAfter: 3 } : await AI.start(state.upload);
       if (response.job) { state.job = response.job; await persistDraft(); }
       const deadline = Date.now() + 10 * 60 * 1000;
       while (response.status === 'processing') {
         if (!state.job) throw new Error('Не получен номер обработки. Новую автоматически не запускаем.');
         if (Date.now() > deadline) { const error = new Error('Обработка занимает дольше обычного. Можно продолжить ожидание этой же иллюстрации.'); error.network = true; throw error; }
-        await new Promise(resolve => setTimeout(resolve, Math.max(3, Math.min(15, response.retryAfter || 5)) * 1000));
+        if (response.backupActive || response.needsSource) time.textContent = 'Первый сервис задерживается. Проверяем резервный вариант с вашим фото.';
+        const remaining = Math.max(0,deadline - Date.now());
+        await new Promise(resolve => setTimeout(resolve, Math.min(remaining,Math.max(1, Number(response.retryAfter) || 5) * 1000)));
+        if (Date.now() >= deadline) {
+          const error = new Error('Рисунок ещё обрабатывается. Вы можете проверить его позже.');
+          error.keepJob = true;
+          throw error;
+        }
         if (version !== uploadVersion) return;
         try {
-          response = await AI.poll(state.job);
+          response = routed ? await AI.advanceJob(state.job,response) : await AI.poll(state.job);
           pollFailures = 0;
         } catch (error) {
-          if ((!error.network && error.code !== 'gateway_timeout') || ++pollFailures > 3) throw error;
+          if (error.network || error.code === 'gateway_timeout') error.keepJob = true;
+          if (error.code === 'visitor_changed') { error.keepJob = true; throw error; }
+          if (!error.keepJob || ++pollFailures > 3) throw error;
           response = {status:'processing',retryAfter:3*pollFailures};
         }
       }

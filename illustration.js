@@ -27,16 +27,30 @@
     if (!response.ok) { const error = new Error(body.error?.message || 'Не удалось обработать фото.'); error.code = body.error?.code; error.requestId = body.error?.requestId; error.network = body.error?.retryable !== false && response.status >= 500 && !['gateway_timeout','image_no_output'].includes(error.code); throw error; }
     return body;
   }
-  async function start(image) {
+  function sourcePhoto(image) {
     const resize = document.createElement('canvas');
     const scale = Math.min(1, 1024 / Math.max(image.naturalWidth, image.naturalHeight));
     resize.width = Math.round(image.naturalWidth * scale); resize.height = Math.round(image.naturalHeight * scale);
     resize.getContext('2d').drawImage(image, 0, 0, resize.width, resize.height);
-    const photo = resize.toDataURL('image/jpeg', .85);
+    return resize.toDataURL('image/jpeg', .85);
+  }
+  async function start(image) {
+    const photo = sourcePhoto(image);
     const security = await window.TeploGeneration.proof();
     return call('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: photo, ...security }) });
   }
   function poll(job) { return call('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=poll&job=' + encodeURIComponent(job)); }
+  function prepareJob(image) {
+    return {version:2,id:crypto.randomUUID(),photo:sourcePhoto(image)};
+  }
+  async function advanceJob(job, last) {
+    const action = last.needsStart ? 'start' : last.needsSource ? 'fallback' : 'poll';
+    const data = {action,job:job.id};
+    if (action !== 'poll') data.image = job.photo;
+    if (action === 'start') Object.assign(data,await window.TeploGeneration.proof());
+    return call('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=generation-route',
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  }
   function imageBlob(data) {
     const match = /^data:(image\/(?:bmp|png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(data || '');
     if (!match) throw new Error('Сервер не вернул изображение.');
@@ -188,5 +202,5 @@
     trimmed.getContext('2d').drawImage(canvas, -left, -top);
     return trimmed;
   }
-  window.TeploIllustration = Object.freeze({ config, start, poll, imageBlob, loadImage, compose, printInk, fitPaper, printVignette, asBlob, asData, draft });
+  window.TeploIllustration = Object.freeze({ config, start, poll, prepareJob, advanceJob, imageBlob, loadImage, compose, printInk, fitPaper, printVignette, asBlob, asData, draft });
 })();
