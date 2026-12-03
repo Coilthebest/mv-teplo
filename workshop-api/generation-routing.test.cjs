@@ -49,9 +49,35 @@ test('503 and 504 trigger one backup, identical inputs, no high quality setting;
   assert.deepEqual(calls.map(c=>c.model),['gpt-image-2','flow/nano-banana-2']);
   assert.deepEqual(calls[0].images,[source,'ref1','ref2','ref3']);assert.deepEqual(calls[0].images,calls[1].images);
   assert.equal(calls[1].prompt,calls[0].prompt);assert.equal(calls[1].quality,undefined);
-  f.tick(10);const result=await f.call(poll);assert.equal(result.art,'backup');assert.deepEqual(f.discarded,['main']);
+  f.tick(10);const result=await f.call(poll);assert.equal(result.art,'backup');
   assert.equal((await f.call(backup)).art,'backup');assert.equal(f.credits(),1);
 });
+for (const winner of ['main','backup']) {
+  test('returns '+winner+' while the other HTTP response is still pending', {timeout:2000}, async () => {
+    let checks=0;
+    const slow=Promise.withResolvers();
+    let slowSignal;
+    const f=fixture(async (url,options,signal)=>{
+      if(options?.method==='POST') {
+        const primary=JSON.parse(options.body).model==='gpt-image-2';
+        return resp(202,{},{Location:primary?primaryUrl:reserveUrl,'Retry-After':'1'});
+      }
+      if(url===primaryUrl && ++checks<=4) return resp(503,{},{'Retry-After':'1'});
+      const name=url===primaryUrl?'main':'backup';
+      if(name!==winner) { slowSignal=signal; await slow.promise; }
+      return resp(200,{art:name});
+    });
+    try {
+      await f.call(start);
+      for(let i=0;i<3;i++){f.tick(1);await f.call(poll);}
+      f.tick(1);await f.call(backup);f.tick(1);
+      assert.equal((await f.call(poll)).art,winner);
+      assert.equal(slowSignal.aborted,true);
+    } finally { slow.resolve(); }
+    assert.equal((await f.call(poll)).art,winner);
+    assert.equal(f.credits(),1);
+  });
+}
 test('never POST a second backup after an ambiguous reply; primary can still complete',async()=>{
   let backupPosts=0,polls=0;
   const f=fixture(async(url,options)=>{

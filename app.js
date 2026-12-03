@@ -516,7 +516,6 @@
       while (response.status === 'processing') {
         if (!state.job) throw new Error('Не получен номер обработки. Новую автоматически не запускаем.');
         if (Date.now() > deadline) { const error = new Error('Обработка занимает дольше обычного. Можно продолжить ожидание этой же иллюстрации.'); error.network = true; throw error; }
-        if (response.backupActive || response.needsSource) time.textContent = 'Первый сервис задерживается. Проверяем резервный вариант с вашим фото.';
         const remaining = Math.max(0,deadline - Date.now());
         await new Promise(resolve => setTimeout(resolve, Math.min(remaining,Math.max(1, Number(response.retryAfter) || 5) * 1000)));
         if (Date.now() >= deadline) {

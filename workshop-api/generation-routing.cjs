@@ -34,7 +34,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       return next;
     });
   }
-  async function execute(id, channel, task, input) {
+  async function execute(id, channel, task, input, signal) {
     const posting = !task.url;
     const url = task.url || origin+'/v1/images/generations';
     let outcome;
@@ -46,7 +46,9 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
         if (channel==='primary') Object.assign(body,{size:primarySize,quality:primaryQuality});
         options={method:'POST',body:JSON.stringify(body)};
       }
-      const response=await provider(url,options);
+      if (signal?.aborted) return;
+      const response=await provider(url,options,signal);
+      if (signal?.aborted) return;
       const {status, headers, payload} = response;
       const stage=String(payload?.status||'').toLowerCase();
       const queued=['queued','pending','in_progress','processing','running'].includes(stage);
@@ -68,11 +70,13 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       if(status>=400 || terminal) console.warn(JSON.stringify({provider:'AnyModel',channel,stage:posting?'create':'poll',status,
         code:typeof errorCode==='string'?errorCode.slice(0,64):undefined,requestId:headers.get('x-request-id')||undefined}));
     } catch {
+      if (signal?.aborted) return;
       const errors=task.errors+1;
       outcome={phase:posting?'uncertain':'poll',errors,next:now()+Math.min(60000,errors*5000)};
     }
     const saved=await observe(id,channel,task.claim,outcome);
     if(outcome.art && saved.winner!==outcome.art && discardImage) await discardImage(outcome.art);
+    return saved;
   }
   function needsBackup(s) {
     return !s.backup && (s.primary.phase==='uncertain' ||
@@ -139,8 +143,29 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       }
       return changed?s:null;
     });
-    await Promise.all(['primary','backup'].filter(k=>tasks[k]?.claim===claim).map(k=>execute(id,k,tasks[k],input.image)));
-    return reply(await store.read(id));
+    const channels = ['primary','backup'].filter(k => tasks[k]?.claim === claim);
+    if (!channels.length) return reply(tasks);
+    if (channels.length === 1) {
+      const channel = channels[0];
+      return reply(await execute(id, channel, tasks[channel], input.image));
+    }
+
+    // Only a durably saved image wins. A queued or failed check leaves its peer running.
+    const firstImage = Promise.withResolvers();
+    const controller = new AbortController();
+    const checks = channels.map(async channel => {
+      const saved = await execute(id, channel, tasks[channel], input.image, controller.signal);
+      if (saved?.winner) firstImage.resolve(saved);
+    });
+    const finished = await Promise.race([firstImage.promise, Promise.allSettled(checks)]);
+    if (finished.winner) {
+      controller.abort();
+      return reply(finished);
+    }
+    const latest = await store.read(id);
+    const rejected = finished.find(check => check.status === 'rejected');
+    if (rejected && !latest.winner) throw rejected.reason;
+    return reply(latest);
   };
 }
 module.exports=routedGeneration;

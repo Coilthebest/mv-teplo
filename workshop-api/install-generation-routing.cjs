@@ -37,6 +37,7 @@ async function handleGenerationRoute(event,context,workshop) {
   if(!input || typeof input.job!=='string' || !['poll','start','fallback'].includes(input.action))
     throw Object.assign(Error('Некорректный запрос.'),{status:400});
   const visitor=require('node:crypto').createHmac('sha256',env.ANYMODEL_API_KEY).update(ip).digest('hex');
+  let preparedPreview;
   const request = routedGeneration({
     store:cloudRouteStore(visitor,input.job,iam),
     reserve:data=>workshop.reserve(ip,env,iam,data.proof,data.packs),
@@ -44,14 +45,21 @@ async function handleGenerationRoute(event,context,workshop) {
     references:getReferences, validImage, prompt:site.generationPrompt,
     primaryModel:env.ANYMODEL_IMAGE_MODEL||'gpt-image-2',
     primarySize:env.ANYMODEL_IMAGE_SIZE||'1024x1536',primaryQuality:env.ANYMODEL_IMAGE_QUALITY||'high',
-    provider:async(url,options={})=>{
-      const r=await fetch(url,{...options,redirect:'error',headers:{Authorization:'Bearer '+env.ANYMODEL_API_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(45000)});
+    provider:async(url,options={},stop)=>{
+      const timeout=AbortSignal.timeout(45000);
+      const signal=stop?AbortSignal.any([stop,timeout]):timeout;
+      const r=await fetch(url,{...options,redirect:'error',headers:{Authorization:'Bearer '+env.ANYMODEL_API_KEY,'Content-Type':'application/json'},signal});
       const payload=await readBounded(r,r.ok?32*1024*1024:32768).catch(()=>null);
       return {status:r.status,headers:r.headers,payload};
     },
-    saveImage:async payload=>(await imageResult(payload,visitor,env.ANYMODEL_API_KEY))?.sealedArtwork?.objectId,
+    saveImage:async payload=>{
+      const result=await imageResult(payload,visitor,env.ANYMODEL_API_KEY);
+      if(result) preparedPreview=result;
+      return result?.sealedArtwork?.objectId;
+    },
     discardImage:async objectId=>{await fs.unlink(mount+'/'+objectId+'.png').catch(()=>{});},
     loadImage:async objectId=>{
+      if(preparedPreview?.sealedArtwork.objectId===objectId) return preparedPreview;
       const png=await fs.readFile(mount+'/'+objectId+'.png');
       return {image:'data:image/png;base64,'+encodeBytes(await previewPng(png)),sealedArtwork:{version:2,objectId,previewMark:true}};
     }
@@ -62,7 +70,7 @@ function install(source){
   const route=require('./generation-routing.cjs');
   function replace(a,b){if(source.split(a).length!==2)throw Error('Unexpected function source: '+a.slice(0,70));source=source.replace(a,()=>b);}
   replace('    async fetch(request, env = {}) {','    generationPrompt:stylePrompt,\n    async fetch(request, env = {}) {');
-  replace('test: localTest });','test: localTest, routingVersion:2 });');
+  replace('test: localTest });','test: localTest, routingVersion:2, firstReady:true });');
   replace("  const workshop=require('./workshop.cjs');",`  const workshop=require('./workshop.cjs');
   if(route==='generation-route'){
     if(method!=='POST')return reply(405,'{}');
