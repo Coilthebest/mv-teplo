@@ -46,6 +46,7 @@
   async function advanceJob(job, last) {
     const action = last.needsStart ? 'start' : last.needsSource ? 'fallback' : 'poll';
     const data = {action,job:job.id};
+    if (action === 'start' && job.manual) { data.manual = true; if (job.parent) data.parent = job.parent; }
     if (action !== 'poll') data.image = job.photo;
     if (action === 'start') Object.assign(data,await window.TeploGeneration.proof());
     return call('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=generation-route',

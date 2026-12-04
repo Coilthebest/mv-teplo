@@ -429,6 +429,8 @@
     if (saved.generatedFile instanceof Blob && saved.sealedArtwork?.objectId && !saved.test) {
       await applyIllustration(saved.generatedFile, saved.previewMarked || saved.sealedArtwork?.previewMark); state.sealedArtwork = saved.sealedArtwork;
       aiStatus('Иллюстрация готова. Выберите подарок или измените надпись.');
+    } else if (state.job?.failed) {
+      showGenerationFailure(state.job.failed);
     } else if (!state.job || !aiConfig.ready) {
       $('#ai-retry').hidden = false;
       $('#ai-retry').textContent = state.job ? 'Продолжить ожидание' : 'Создать иллюстрацию';
@@ -470,7 +472,7 @@
     try { await restoreRecord(saved); }
     catch { aiStatus('Не удалось открыть сохранённую иллюстрацию.', true); }
     finally { restoring = false; $('.builder').inert = false; showGarland(); renderSlots(); }
-    if (state.job && aiConfig.ready) runGeneration();
+    if (state.job && !state.job.failed && aiConfig.ready) runGeneration();
   }
   async function applyIllustration(blob, marked, fresh = false) {
     let image = await AI.loadImage(blob);
@@ -491,6 +493,23 @@
     state.previewMarked = Boolean(marked || fresh);
     state.sourceHash = null; state.illustrationFile = blob; state.illustration = image; state.shirtPrint = AI.printVignette(image); state.legacy = false;
   }
+  function showGenerationFailure(result) {
+    const button = $('#ai-retry');
+    const label = result.next ? 'Попробовать сервер ' + result.next.server : 'Повторить обработку';
+    const message = (result.next ? 'Сервер ' + result.server + ' не смог создать иллюстрацию.' : 'Не удалось создать иллюстрацию.') +
+      ' Фото сохранено. Попытка возвращена.' + (result.next ? '' : ' Попробуйте чуть позже.');
+    aiStatus(message,true);
+    button.textContent = label;
+    button.hidden = false;
+  }
+  async function retryGeneration() {
+    if (state.generating || !state.upload) return;
+    if (!state.job?.failed) return state.job ? runGeneration() : confirmPhoto();
+    const previous = state.job;
+    const next = previous.failed.next;
+    state.job = next ? {version:2,id:next.id,photo:previous.photo,manual:true,parent:previous.id} : null;
+    await runGeneration();
+  }
   async function runGeneration() {
     if (!state.upload || state.generating) return;
     const dialog = $('#drawing-dialog');
@@ -502,7 +521,12 @@
     let completed = false;
     const version = uploadVersion;
     aiStatus('Рисуем вашу иллюстрацию. Обычно это занимает 1–2 минуты.');
-    const waitNotice = setTimeout(() => { time.textContent = 'Рисунок занимает чуть больше времени. Ещё немного…'; }, 120000);
+    const dismiss = $('#drawing-dismiss');
+    dismiss.hidden = true;
+    const waitNotice = setTimeout(() => {
+      time.textContent = 'Обработка ещё идёт. Можно свернуть это окно.';
+      dismiss.hidden = false;
+    }, 105000);
     try {
       aiConfig = await AI.config();
       if (!aiConfig.ready || aiConfig.test) throw new Error('Не удалось подключиться к генерации. Попробуйте ещё раз.');
@@ -510,6 +534,7 @@
       let pollFailures = 0;
       if (!state.job && aiConfig.routingVersion === 2) {
         state.job = AI.prepareJob(state.upload);
+        if (aiConfig.manualServers === 3) state.job.manual = true;
         await persistDraft();
       }
       const routed = state.job?.version === 2;
@@ -538,6 +563,13 @@
         }
       }
       if (version !== uploadVersion) return;
+      if (response.status === 'failed' && state.job?.manual) {
+        const {server,next} = response;
+        state.job.failed = {server,next};
+        await persistDraft();
+        showGenerationFailure(state.job.failed);
+        return;
+      }
       if (!response.sealedArtwork?.objectId) throw new Error('Не удалось сохранить HD-иллюстрацию. Повторите обработку.');
       try { await applyIllustration(AI.imageBlob(response.image), response.sealedArtwork?.previewMark, true); } catch (error) { error.keepJob = true; throw error; }
       state.sealedArtwork = response.sealedArtwork; state.job = null;
@@ -1052,7 +1084,8 @@
     updateProductSpec();
   }));
   $('#photo-input').addEventListener('change', event => addPhoto(event.target.files[0], pendingPhotoSlot));
-  $('#ai-retry').addEventListener('click', () => state.job ? runGeneration() : confirmPhoto());
+  $('#ai-retry').addEventListener('click', retryGeneration);
+  $('#drawing-dismiss').addEventListener('click', () => $('#drawing-dialog').close());
   $('#preview-upload').addEventListener('click', () => choosePhoto());
   const zone = $('#drop-zone');
   zone.addEventListener('click', () => choosePhoto());
