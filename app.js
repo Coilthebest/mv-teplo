@@ -14,17 +14,18 @@
     showGridButton.hidden = show;
     if (show && phoneLayout.matches) {
       updatePreviewMode();
+      scheduleDraw();
       if (!focus) return;
       previewStage.scrollIntoView({ block: 'nearest' });
-      giftGallery.querySelector('button').focus({ preventScroll: true });
+      (giftGallery.querySelector('[aria-pressed=true]') || giftGallery.querySelector('button')).focus({ preventScroll: true });
     }
   }
   const editorGroups = {
     caption: $('#caption').closest('.control-group'),
     product: $('#product-format').closest('.control-group')
   };
-  const mobileParts = ['.preview-top', '#preview-stage', '#workshop-show-grid', '.workshop-tools',
-    '#workshop-placement', '#garland-picker', '.preview-bottom', '.preview-actions',
+  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '.preview-bottom', '#gift-settings',
+    '#garland-picker', '#workshop-placement', '.workshop-tools', '.preview-actions',
     '#cart-add-error', '#cancel-cart-edit', '.stories'].map($);
   // Keep the live controls (and their listeners) when rotating a phone or resizing.
   const homes = new Map();
@@ -38,7 +39,9 @@
       $('#ai-panel').after(...mobileParts);
       previewStage.append(giftGallery);
       $('#workshop-placement').append($('#print-controls'));
-      $('.workshop-fields').append(...Object.values(editorGroups));
+      $('.workshop-fields').append(editorGroups.caption);
+      $('#gift-settings').append(editorGroups.product);
+      editorGroups.product.hidden = false;
     } else {
       if (editor.open) editor.close();
       for (const [node, anchor] of homes) anchor.after(node);
@@ -47,7 +50,7 @@
   }
   for (const button of $$('[data-editor]')) {
     button.addEventListener('click', () => {
-      for (const [key, group] of Object.entries(editorGroups)) group.hidden = key !== button.dataset.editor;
+      editorGroups.caption.hidden = false;
       $('#workshop-editor-title').textContent = button.textContent;
       editor.showModal();
       $('.workshop-fields').scrollTop = 0;
@@ -642,7 +645,7 @@
     return state.product === 'paper' && state.material === 'sticker' ? 'sticker' : state.product;
   }
 
-  function renderGift(target, view, poster) {
+  function renderGift(target, view, poster, garlandSize) {
     const item = view === 'tshirt' ? shirtPreviewOptions() : {
       poster,
       format: view === state.product ? $('#product-format').value : '',
@@ -650,9 +653,12 @@
     };
     if (view !== 'garland') {
       TeploMockups.paint(target, view, item);
-    } else if (state.illustration && (target !== canvas || !garland.count)) {
-      const [first, second, , fourth, fifth] = TeploMockups.garlandPosters();
-      TeploMockups.paintGarland(target, [first, second, poster, fourth, fifth], 5);
+    } else if ((garlandSize || state.illustration) && (target !== canvas || !garland.count)) {
+      const count = Number(garlandSize || garland.format);
+      const samples = TeploMockups.garlandPosters();
+      const cards = Array.from({length:count}, (_, index) =>
+        index === 2 && poster ? poster : samples[index % 5]);
+      TeploMockups.paintGarland(target, cards, count);
     } else {
       garland.paint(target, target !== canvas);
     }
@@ -681,9 +687,12 @@
     if (state.illustration) {
       poster = AI.compose(state.illustration, $('#caption').value, $('#year').value, $('#year-lines').checked);
     }
-    for (const button of buttons) {
-      if (poster || button.dataset.giftView === 'garland') renderGift(button.querySelector('canvas'), button.dataset.giftView, poster);
-      button.setAttribute('aria-pressed', String(button.dataset.giftView === selected));
+    const showCards = !phoneLayout.matches || previewStage.classList.contains('workshop-grid');
+    for (const button of showCards ? buttons : []) {
+      if (!phoneLayout.matches && button.classList.contains('mobile-gift-only')) continue;
+      const {giftView:view, giftFormat} = button.dataset;
+      if (poster || view === 'garland') renderGift(button.querySelector('canvas'), view, poster, phoneLayout.matches && giftFormat);
+      button.setAttribute('aria-pressed', String(view === selected && (!phoneLayout.matches || !giftFormat || giftFormat === garland.format)));
     }
     if (isGarland) {
       if (canvas.width !== 1000) canvas.width = 1000;
@@ -983,16 +992,25 @@
   $('#item-quantity').addEventListener('change', () => { $('#item-quantity').value = TeploPricing.quantity($('#item-quantity').value); updatePurchase(); });
   $('#add-to-cart').addEventListener('click', addToCart);
 
-  $$('[data-gift-view]').forEach(button => button.addEventListener('click', () => {
-    const fromGrid = phoneLayout.matches && previewStage.classList.contains('workshop-grid');
+  for (const button of $$('[data-gift-view]')) {
     const view = button.dataset.giftView;
-    if (view === 'sticker') setProduct('paper');
-    else setProduct(view);
-    if (fromGrid) {
-      previewStage.scrollIntoView({ block: 'nearest' });
-      showGridButton.focus({ preventScroll: true });
-    }
-  }));
+    const product = ['sticker','paper'].includes(view) ? 'paper' : view;
+    const material = view === 'paper' ? 'matte' : 'sticker';
+    const format = button.dataset.giftFormat || products[product].defaultFormat || products[product].formats[0];
+    const price = document.createElement('small');
+    price.className = 'gift-card-price mobile-gift-only';
+    price.textContent = TeploPricing.money(TeploPricing.unitPrice({product,material,format}));
+    button.append(price);
+    button.addEventListener('click', () => {
+      const fromGrid = phoneLayout.matches && previewStage.classList.contains('workshop-grid');
+      if (fromGrid && button.dataset.giftFormat) garland.setFormat(format);
+      setProduct(product, material);
+      if (fromGrid) {
+        showGridButton.focus({ preventScroll: true });
+        showGridButton.scrollIntoView({ block: 'start' });
+      }
+    });
+  }
   showGridButton.addEventListener('click', () => showGiftGrid(true));
   $$('.product-option').forEach((button) => button.addEventListener('click', () => setProduct(button.dataset.product, button.dataset.material)));
   $$('[data-choose-product]').forEach((link) => link.addEventListener('click', () => {
@@ -1098,7 +1116,7 @@
         $('#product-format').value = format;
         updateProductSpec();
       }
-    } else if (phoneLayout.matches && !state.upload) {
+    } else if (phoneLayout.matches && (!state.upload || state.illustration)) {
       showGiftGrid(true, false);
     }
   }

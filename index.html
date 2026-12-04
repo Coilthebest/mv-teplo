@@ -48,11 +48,11 @@
   <script src="realistic-mockups.js?v=ribbon2" defer></script>
   <link rel="stylesheet" href="garland.css?v=wide-catalog1">
   <script src="garland.js?v=five-1" defer></script>
-  <link rel="stylesheet" href="mobile-workshop.css?v=4">
+  <link rel="stylesheet" href="mobile-workshop.css?v=gift-grid-9">
   <link rel="stylesheet" href="feedback.css?v=gift-photo1">
   <script src="feedback.js?v=gift-photo1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=first-ready" defer></script>
+  <script src="app.js?v=gift-grid-9" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -245,7 +245,10 @@
               <button type="button" data-gift-view="magnet" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Магнит</span></button>
               <button type="button" data-gift-view="tshirt" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Футболка</span></button>
               <button type="button" data-gift-view="sticker" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>На бутылке</span></button>
-              <button type="button" data-gift-view="garland" aria-pressed="false"><canvas width="330" height="132" aria-hidden="true"></canvas><span>Арт-гирлянда</span></button>
+              <button type="button" data-gift-view="garland" data-gift-format="5" aria-pressed="false"><canvas width="330" height="180" aria-hidden="true"></canvas><span>Арт-гирлянда<span class="mobile-gift-only"> · 5 фото</span></span></button>
+              <button type="button" class="mobile-gift-only" data-gift-view="paper" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Матовое фото</span></button>
+              <button type="button" class="mobile-gift-only" data-gift-view="digital" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Электронная HD</span></button>
+              <button type="button" class="mobile-gift-only" data-gift-view="garland" data-gift-format="10" aria-pressed="false"><canvas width="330" height="280" aria-hidden="true"></canvas><span>Арт-гирлянда · 10 фото</span></button>
             </div>
             <div id="garland-picker" class="garland-picker" hidden><span id="garland-picker-status" aria-live="polite">Выбрано 0 из 5 иллюстраций</span><button type="button" id="garland-pick" class="button button-outline" aria-haspopup="dialog" aria-controls="garland-dialog">Выбрать иллюстрации</button></div>
             <section class="stories" aria-labelledby="stories-title">
@@ -253,10 +256,10 @@
               <p>Нажмите плюс, чтобы добавить фото, или выберите рисунок. Крестик удаляет фото.</p>
               <div class="story-grid" id="story-grid" role="group" aria-labelledby="stories-title"></div>
             </section>
-            <button type="button" id="workshop-show-grid" hidden>← К шести вариантам</button>
+            <button type="button" id="workshop-show-grid" hidden>← Все изделия</button>
+            <div id="gift-settings"></div>
             <div class="workshop-tools" aria-label="Настройки эскиза" role="group">
               <button type="button" data-editor="caption" aria-haspopup="dialog">Надпись и год</button>
-              <button type="button" data-editor="product" aria-haspopup="dialog">Выбрать изделие</button>
             </div>
             <details id="workshop-placement"><summary>Размер и положение принта</summary></details>
             <dialog id="workshop-editor" aria-labelledby="workshop-editor-title">

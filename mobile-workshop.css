@@ -1,4 +1,5 @@
-.workshop-tools, #workshop-placement, .preview-actions .workshop-cart, #workshop-show-grid {display:none}
+.workshop-tools, #workshop-placement, .preview-actions .workshop-cart, #workshop-show-grid,
+#gift-settings, #gift-views .mobile-gift-only {display:none}
 
 #drop-zone {
   width:100%;min-height:48px;justify-content:center;gap:9px;
@@ -99,4 +100,23 @@
   #workshop-placement[open] summary::after {transform:rotate(225deg)}
   .workshop-tools button:focus-visible,#workshop-placement summary:focus-visible,
   #workshop-show-grid:focus-visible {outline:2px solid #875530;outline-offset:2px}
+  #preview-stage.workshop-grid #gift-views {align-items:stretch;gap:6px;padding:7px}
+  #preview-stage.workshop-grid .gift-views button {
+    display:grid;grid-template-rows:auto 1fr auto;align-content:start;justify-content:stretch;
+    gap:2px;padding:4px 3px 8px;background:#fff9efd9;border:1px solid #dbbea0;
+    border-radius:10px;font-size:clamp(.72rem,3vw,.87rem);line-height:1.2
+  }
+  #preview-stage.workshop-grid .gift-views canvas {
+    width:100%;height:auto;aspect-ratio:1 / 1;object-fit:contain;pointer-events:none
+  }
+  #gift-views span.mobile-gift-only {display:inline}
+  #gift-views .gift-card-price {display:block;color:#734323;font-size:.81rem;font-weight:650;white-space:nowrap}
+  #gift-views button:focus-visible {outline:2px solid #875530;outline-offset:-2px}
+  .workshop-tools {grid-template-columns:1fr}
+  #gift-settings {display:block;margin:8px 0}
+  .builder:has(.workshop-grid) #gift-settings {display:none}
+  #gift-settings .last-control {padding:12px;border:1px solid #e6d3bc;border-radius:10px;background:#fffaf2}
+  #gift-settings :is(.control-heading,.examples-jump,.product-options,#choice-preview) {display:none}
+  #gift-settings select,#gift-settings input {font-size:16px}
+  .builder #gift-settings #physical-minimum-note:not([hidden]) {display:block}
 }
