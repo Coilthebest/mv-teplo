@@ -48,12 +48,12 @@
   <script src="realistic-mockups.js?v=ribbon2" defer></script>
   <link rel="stylesheet" href="garland.css?v=wide-catalog1">
   <script src="garland.js?v=five-1" defer></script>
-  <link rel="stylesheet" href="mobile-workshop.css?v=gift-grid-9">
+  <link rel="stylesheet" href="mobile-workshop.css?v=inline-caption1">
   <link rel="stylesheet" href="feedback.css?v=gift-photo1">
   <link rel="stylesheet" href="hero-responsive.css?v=compact-story2">
   <script src="feedback.js?v=gift-photo1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=workshop-preview2" defer></script>
+  <script src="app.js?v=inline-caption1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -200,8 +200,8 @@
             </div>
             <div class="control-group">
               <div class="control-heading"><span>02</span><h3>Добавьте слова</h3></div>
-              <label class="field-label" for="caption">Название <span id="caption-count">0 / 32</span></label>
-              <input id="caption" type="text" value="" maxlength="32" autocomplete="off" placeholder="Например, наше первое лето">
+              <div class="caption-field"><label class="field-label" for="caption"><span class="caption-desktop-label">Название</span><span class="caption-mobile-label">Надпись</span> <span id="caption-count">0 / 32</span></label>
+              <input id="caption" type="text" value="" maxlength="32" autocomplete="off" placeholder="Например, наше первое лето"></div>
               <div class="year-row"><div class="year-field"><label class="field-label" for="year">Год</label><input id="year" type="text" value="" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="Например, 2026"></div><label class="year-rules"><input type="checkbox" id="year-lines" checked> Полоски по бокам года</label></div>
             </div>
             <div class="control-group last-control">
@@ -264,14 +264,8 @@
             </section>
             <button type="button" id="workshop-show-grid" hidden>← Все изделия</button>
             <div id="gift-settings"></div>
-            <div class="workshop-tools" aria-label="Настройки эскиза" role="group">
-              <button type="button" data-editor="caption" aria-haspopup="dialog">Надпись и год</button>
-            </div>
-            <details id="workshop-placement"><summary>Размер и положение принта</summary></details>
-            <dialog id="workshop-editor" aria-labelledby="workshop-editor-title">
-              <header><h3 id="workshop-editor-title"></h3><button type="button" id="workshop-done">Готово</button></header>
-              <div class="workshop-fields"></div>
-            </dialog>
+            <div id="workshop-caption" tabindex="-1" role="group" aria-label="Надпись и год"></div>
+            <details id="workshop-placement"><summary><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h8m4 0h4M4 17h4m4 0h8M12 4v6M8 14v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Размер и положение принта</summary></details>
             <div class="preview-bottom"><div><strong id="product-name">История в рамке</strong><span id="product-spec">10 × 15 см</span></div><strong class="preview-price" id="preview-price">760 ₽</strong></div>
             <div class="preview-actions"><button type="button" class="workshop-cart" data-open-cart>Корзина · <b data-cart-count>0</b></button><button type="button" id="add-to-cart" class="button button-primary" disabled>Добавить в корзину <span aria-hidden="true">+</span></button></div>
             <p id="cart-add-error" role="alert" hidden></p>

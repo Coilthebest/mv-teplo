@@ -4,7 +4,7 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const phoneLayout = matchMedia('(max-width: 680px)');
-  const editor = $('#workshop-editor');
+  const captionDock = $('#workshop-caption');
   const previewStage = $('#preview-stage');
   const giftGallery = $('#gift-views');
   const showGridButton = $('#workshop-show-grid');
@@ -24,7 +24,7 @@
     caption: $('#caption').closest('.control-group'),
     product: $('#product-format').closest('.control-group')
   };
-  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '#workshop-placement', '.workshop-tools',
+  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '#workshop-placement', '#workshop-caption',
     '.preview-bottom', '#gift-settings', '#garland-picker', '.preview-actions',
     '#cart-add-error', '#cancel-cart-edit', '.stories'].map($);
   // Keep the live controls (and their listeners) when rotating a phone or resizing.
@@ -34,30 +34,23 @@
     node.before(anchor);
     homes.set(node, anchor);
   }
+  const captionFields = [[$('#caption'), 'Например, наш вечер'], [$('#year'), '2026']];
+  const desktopPlaceholders = captionFields.map(([input]) => input.placeholder);
   function placePreview() {
-    if (phoneLayout.matches) {
+    const mobile = phoneLayout.matches;
+    captionFields.forEach(([input, placeholder], i) => { input.placeholder = mobile ? placeholder : desktopPlaceholders[i]; });
+    if (mobile) {
       $('#ai-panel').after(...mobileParts);
       previewStage.append(giftGallery);
       $('#workshop-placement').append($('#print-controls'));
-      $('.workshop-fields').append(editorGroups.caption);
+      captionDock.append(editorGroups.caption);
       $('#gift-settings').append(editorGroups.product);
       editorGroups.product.hidden = false;
     } else {
-      if (editor.open) editor.close();
       for (const [node, anchor] of homes) anchor.after(node);
       for (const group of Object.values(editorGroups)) group.hidden = false;
     }
   }
-  for (const button of $$('[data-editor]')) {
-    button.addEventListener('click', () => {
-      editorGroups.caption.hidden = false;
-      $('#workshop-editor-title').textContent = button.textContent;
-      editor.showModal();
-      $('.workshop-fields').scrollTop = 0;
-    });
-  }
-  $('#workshop-done').addEventListener('click', () => editor.close());
-  $('.examples-jump').addEventListener('click', () => { if (editor.open) editor.close(); });
   new IntersectionObserver(([entry]) => {
     document.body.classList.toggle('workshop-in-view', entry.isIntersecting);
   }, { root: document }).observe($('.builder'));
@@ -1014,7 +1007,7 @@
     restoreFormat(item.format);
     $('#item-quantity').value = copy ? 1 : item.qty;
     updateProductSpec(); updateCaption(); updatePurchase();
-    (phoneLayout.matches ? $('[data-editor=caption]') : $('#caption')).focus({ preventScroll: true });
+    (phoneLayout.matches ? captionDock : $('#caption')).focus({ preventScroll: true });
     notify(!canOrderArtwork() ? 'Создайте иллюстрацию из сохранённого фото и обновите товар в корзине.' : copy ? 'Рисунок уже здесь. Выберите другую вещь для него.' : 'Измените товар и нажмите «Обновить в корзине».');
   });
   document.addEventListener('teplo:cart-removed', event => { if (state.editingCartId === event.detail) endCartEdit(); });
