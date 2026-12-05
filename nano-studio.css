@@ -1,0 +1,7 @@
+.studio {max-width:960px}.studio [hidden] {display:none!important}
+.studio-controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.studio-controls span,.studio figcaption {color:#755a44;font-size:.95rem}
+.studio-images {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:24px}
+.studio figure {margin:0;padding:14px;border:1px solid #e0cbb1;border-radius:12px;background:#fffbf3;align-self:start}
+.studio figure img {display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;margin:10px auto}
+.studio #check {background:transparent;color:#653b25;border:1px solid #bca58b}
