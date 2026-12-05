@@ -1,0 +1,49 @@
+name: Private Teplo studio invitation
+on:
+  push:
+    branches: [ops/teplo-studio-invite-20261205]
+    paths: ['.github/workflows/nano-studio-private-delivery.yml']
+permissions: {}
+jobs:
+  invite:
+    if: github.event.deleted == false && github.run_attempt == 1 && github.repository == 'Coilthebest/mv-teplo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send the verified studio link to the configured workshop owner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node <<'NODE'
+          const {createHmac} = require('node:crypto');
+          async function deliver() {
+            const {TELEGRAM_BOT_TOKEN:bot, TELEGRAM_CHAT_ID:chat}=process.env;
+            if (!/^\d+:[\w-]+$/.test(bot || '') || !/^[1-9]\d*$/.test(chat || '')) throw Error('Owner chat configuration is missing');
+            async function post(url,body,label,headers={}) {
+              const r=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+              if (!r.ok) throw Error(label+' HTTP '+r.status);
+              return r.json();
+            }
+            async function telegram(method,body) {
+              const r=await post('https://api.telegram.org/bot'+bot+'/'+method,body,method);
+              if(!r.ok) throw Error(method+' rejected');
+              return r.result;
+            }
+            const [me,recipient]=await Promise.all([telegram('getMe',{}),telegram('getChat',{chat_id:chat})]);
+            if(me.username?.toLowerCase()!=='mv_teplo_bot'||recipient.type!=='private'||String(recipient.id)!==chat) throw Error('Owner chat verification failed');
+            const studio=(body)=>post('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=owner-nano',body,'Studio',{Origin:'https://mv-teplo.ru'});
+            const token=createHmac('sha256',bot).update('teplo-feedback-admin-v2').digest('base64url');
+            const {pass}=await studio({action:'access',token});
+            if(!/^\d{13}\.[\w-]{43}$/.test(pass))throw Error('Studio did not issue access');
+            const checked=await studio({action:'check',pass});
+            if(!checked.ready||checked.model!=='flow/nano-banana-2')throw Error('Studio check failed');
+            const expiry=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(Number(pass.split('.')[0]));
+            const result=await telegram('sendMessage',{chat_id:chat,protect_content:true,link_preview_options:{is_disabled:true},
+              text:'Твоя личная студия Nano Banana 2. Нажми кнопку внизу, затем «Загрузить фото и создать». Ссылка действует до '+expiry+' по Москве.',
+              reply_markup:{inline_keyboard:[[{text:'Открыть студию Nano Banana 2',url:'https://mv-teplo.ru/nano-studio.html#'+pass}]]}});
+            if(!Number.isSafeInteger(result.message_id)||String(result.chat?.id)!==chat)throw Error('Message receipt is missing');
+            console.log('Telegram confirmed private delivery, message_id='+result.message_id);
+          }
+          deliver().catch(e=>{ console.error(/^(?:Studio|getMe|getChat|sendMessage|Owner|Message receipt)/.test(e.message)?e.message:'Network response unavailable');process.exitCode=1;});
+          NODE
