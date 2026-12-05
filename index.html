@@ -48,12 +48,12 @@
   <script src="realistic-mockups.js?v=gallery9" defer></script>
   <link rel="stylesheet" href="garland.css?v=wide-catalog1">
   <script src="garland.js?v=five-1" defer></script>
-  <link rel="stylesheet" href="mobile-workshop.css?v=gift-back1">
+  <link rel="stylesheet" href="mobile-workshop.css?v=gift-grid2">
   <link rel="stylesheet" href="feedback.css?v=gift-photo1">
   <link rel="stylesheet" href="hero-responsive.css?v=compact-story2">
   <script src="feedback.js?v=gift-photo1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=gift-back2" defer></script>
+  <script src="app.js?v=gift-grid2" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -237,6 +237,7 @@
           </div>
           <div class="preview-column">
             <div class="preview-top"><span id="preview-mode"><span class="dot"></span> Начнём с вашей фотографии</span><button id="reset-button" class="reset-button" type="button" aria-label="Сбросить настройки">↺ <span>Сначала</span></button></div>
+            <div id="gift-grid-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13m0-13C6 7 6 3.5 8.5 3.5 10 3.5 11 5.2 12 7Zm0 0c6 0 6-3.5 3.5-3.5C14 3.5 13 5.2 12 7Z"/></svg><div><strong>Выберите подарок</strong><p id="gift-grid-instruction">Нажмите на карточку, чтобы настроить.</p></div></div>
             <div class="preview-stage is-empty" id="preview-stage" data-product="frame">
               <div class="preview-empty" id="preview-empty"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="10" width="38" height="44" rx="2"/><path d="M19 42l10-12 7 8 6-7 3 4M20 47h24"/><circle cx="39" cy="23" r="4"/></svg><strong>Здесь будет ваша история</strong><p>Загрузите фотографию и посмотрите,<br>как она будет выглядеть на подарке.</p><button type="button" id="preview-upload" class="text-link">Выбрать фотографию <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg></button></div>
               <div class="stage-grain" aria-hidden="true"></div>
@@ -245,7 +246,7 @@
               <span class="stage-annotation" id="stage-annotation">Натуральные оттенки.<br>Тёплые воспоминания.</span>
             </div>
             <div id="print-controls" class="print-controls" hidden><label>Размер принта<output for="print-scale">100%</output><input type="range" id="print-scale" min="65" max="150" value="100"></label><label>Левее / правее<output for="print-x">0%</output><input type="range" id="print-x" min="-100" max="100" value="0"></label><label>Выше / ниже<output for="print-y">0%</output><input type="range" id="print-y" min="-100" max="100" value="0"></label><button id="print-reset" type="button">По центру, 100%</button></div>
-            <div class="gift-views" id="gift-views" role="group" aria-label="Посмотреть иллюстрацию на подарке" hidden>
+            <div class="gift-views" id="gift-views" role="group" aria-describedby="gift-grid-instruction" aria-label="Посмотреть иллюстрацию на подарке" hidden>
               <button type="button" data-gift-view="frame" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>В рамке</span></button>
               <button type="button" data-gift-view="keychain" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Брелок</span></button>
               <button type="button" data-gift-view="magnet" aria-pressed="false"><canvas width="225" height="270" aria-hidden="true"></canvas><span>Магнит</span></button>

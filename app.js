@@ -24,7 +24,7 @@
     caption: $('#caption').closest('.control-group'),
     product: $('#product-format').closest('.control-group')
   };
-  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '#workshop-placement', '#workshop-caption',
+  const mobileParts = ['.preview-top', '#workshop-show-grid', '#gift-grid-hint', '#preview-stage', '#workshop-placement', '#workshop-caption',
     '.preview-bottom', '#gift-settings', '#garland-picker', '.preview-actions',
     '#cart-add-error', '#cancel-cart-edit', '.stories'].map($);
   // Keep the live controls (and their listeners) when rotating a phone or resizing.
@@ -180,7 +180,7 @@
     const gridOpen = previewStage.classList.contains('workshop-grid');
     if (phoneLayout.matches && gridOpen) {
       const label = state.illustration ? 'Ваша иллюстрация' : hasPhoto ? 'Ваше фото' : 'Примеры мастерской';
-      mode.replaceChildren(dot, document.createTextNode(label + ' · выберите изделие'));
+      mode.replaceChildren(dot, document.createTextNode(label));
     }
     previewStage.classList.toggle('has-illustration', Boolean(state.illustration));
     showGridButton.hidden = gridOpen;
@@ -609,7 +609,7 @@
       if (!response.sealedArtwork?.objectId) throw new Error('Не удалось сохранить HD-иллюстрацию. Повторите обработку.');
       try { await applyIllustration(AI.imageBlob(response.image), response.sealedArtwork?.previewMark, true); } catch (error) { error.keepJob = true; throw error; }
       state.sealedArtwork = response.sealedArtwork; state.job = null;
-      await persistDraft(); aiStatus('Иллюстрация готова. Добавьте название и год — они меняются без новой обработки.');
+      await persistDraft(); aiStatus(phoneLayout.matches ? 'Иллюстрация готова.' : 'Иллюстрация готова. Добавьте название и год — они меняются без новой обработки.');
       completed = true;
     } catch (error) {
       if (!error.network && !error.keepJob && error.code !== 'image_no_output') state.job = null;
