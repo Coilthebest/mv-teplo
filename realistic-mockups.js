@@ -6,7 +6,7 @@ window.TeploMockups = (() => {
   const shells = {};
   const background = new Image();
   const catalogGarland = new Image();
-  const sampleImages = ['couple-art.webp', 'lia-art.webp', 'balloon-art.webp', 'disneyland-family-art.webp', 'mountains-art.webp'].map(name => {
+  const sampleImages = ['couple-art.webp', 'lia-art.webp', 'balloon-art.webp', 'disneyland-family-art.webp', 'tsaritsyno-art.webp'].map(name => {
     const image = new Image();
     image.src = `assets/${name}`;
     return image;
