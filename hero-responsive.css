@@ -1,0 +1,135 @@
+/* One set of links, in reading order on phones. Desktop keeps the existing two columns. */
+.hero .hero-phone-text,
+.hero .hero-occasions { display: none; }
+.hero .hero-art-visual { display: contents; }
+.hero .hero-copy { display: flow-root; }
+.hero .reviews-jump .hero-review-label,
+.hero .reviews-jump .hero-review-label > span { font-size: inherit; color: inherit; }
+
+@media (min-width: 681px) {
+  .hero { grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+  .hero .hero-copy { grid-area: 2 / 1; }
+  .hero .hero-art { grid-area: 1 / 2 / 5; }
+  .hero .hero-actions-wrap {
+    grid-area: 3 / 1;
+    position: relative;
+    z-index: 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero { display: block; min-height: 0; padding-block: 15px 19px; }
+  .hero .hero-copy, .hero .hero-actions-wrap, .hero .hero-art {
+    max-width: 450px;
+    margin-inline: auto;
+  }
+  .hero .hero-copy { padding: 0; }
+  .hero .hero-desktop-text,
+  .hero .hero-footnote,
+  .hero .occasion-seal { display: none; }
+  .hero .hero-phone-text { display: inline; }
+  .hero .eyebrow {
+    margin: 0 0 8px;
+    gap: 7px;
+    font-size: clamp(8.5px, 2.45vw, 10px);
+    line-height: 1.25;
+    letter-spacing: .095em;
+  }
+  .hero .eyebrow .little-star { width: 14px; height: 14px; flex: 0 0 14px; }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(24px, 8.15vw, 37px);
+    line-height: 1.04;
+    letter-spacing: -.025em;
+  }
+  .hero .hero-description {
+    max-width: 36ch;
+    margin: 10px 0 11px;
+    color: #76604e;
+    font-size: clamp(14px, 3.75vw, 16px);
+    line-height: 1.35;
+  }
+  .hero .hero-art { width: 100%; height: auto; margin-block: 0; }
+  .hero .hero-note {
+    display: block;
+    position: static;
+    transform: none;
+    max-width: none;
+    text-align: center;
+    font-size: clamp(14px, 4vw, 17px);
+    color: #895c39;
+    line-height: 1.25;
+    margin: 0 0 5px;
+  }
+  .hero .hero-note br { display: none; }
+  .hero .hero-art-visual { display: block; position: relative; aspect-ratio: 1.24; }
+  .hero .hero-arc { width: 84%; height: 96%; inset: 2% 2% auto auto; }
+  .hero .hero-frame { width: 51%; top: 5%; left: 36%; padding: 6px; }
+  .hero .hero-magnet { width: 31%; top: 46%; left: 8%; padding: 4px; }
+  .hero .hero-occasions {
+    display: block;
+    margin: 14px 0 0;
+    text-align: center;
+    font-weight: 650;
+    font-size: clamp(11px, 3.35vw, 14px);
+    color: #603d28;
+    line-height: 1.35;
+  }
+  .hero .hero-occasions > span { margin-inline: .12em; }
+  .hero .hero-occasions em {
+    display: block;
+    margin-top: 3px;
+    color: #895c39;
+    font: italic 1em/1.26 var(--serif);
+  }
+  .hero .hero-art .hero-art-caption {
+    position: static;
+    inset: auto;
+    transform: none;
+    padding: 0;
+    margin: 10px auto 0;
+    max-width: 22ch;
+    text-align: center;
+    font-size: clamp(19px, 5.55vw, 23px);
+    line-height: 1.12;
+  }
+  .hero .hero-art-caption::before {
+    content: "";
+    display: block;
+    width: 58px;
+    height: 1px;
+    background: #d9bd98;
+    margin: 0 auto 9px;
+  }
+  .hero .hero-review-actions {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 2px;
+    margin: 15px 0 0;
+  }
+  .hero .hero-review-actions .button-primary {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 48px;
+    font-size: 15px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    gap: 12px;
+  }
+  .hero .hero-review-actions .reviews-jump {
+    align-self: center;
+    min-height: 44px;
+    border: 0;
+    padding-inline: 8px;
+    background: transparent;
+    border-radius: 5px;
+    gap: 5px;
+  }
+  .hero .reviews-jump:hover { text-decoration: underline; }
+  .hero .reviews-jump .hero-review-label,
+  .hero .reviews-jump .hero-review-label .hero-phone-text {
+    font-size: 14px;
+    color: inherit;
+  }
+}
