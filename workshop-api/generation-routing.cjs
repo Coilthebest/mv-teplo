@@ -5,7 +5,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
   validImage, prompt, primaryModel, primarySize, primaryQuality, now = Date.now }) {
   const crypto = require('node:crypto');
   const origin = 'https://anymodel.org';
-  const backupModel = 'flow/nano-banana-2';
+  const backupModel = 'cx/gpt-image-2';
   const hash = value => crypto.createHash('sha256').update(value).digest('hex');
   const pending = (seconds, extra = {}) => ({status:'processing', retryAfter:seconds, ...extra});
   const failure = (status, message, code) => Object.assign(new Error(message), {status, code});
@@ -43,7 +43,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       if (posting) {
         const body = {model:channel==='primary'?primaryModel:backupModel, prompt,
           images:[input,...await references()], background:true, n:1, response_format:'b64_json',output_format:'png'};
-        if (channel==='primary') Object.assign(body,{size:primarySize,quality:primaryQuality});
+        Object.assign(body,{size:primarySize,quality:primaryQuality});
         options={method:'POST',body:JSON.stringify(body)};
       }
       if (signal?.aborted) return;

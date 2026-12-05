@@ -4,8 +4,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
   validImage, prompt, primaryModel, primarySize, primaryQuality, backupEnabled = false, readParent, now = Date.now }) {
   const crypto = require('node:crypto');
   const origin = 'https://anymodel.org';
-  const backupModel = 'flow/nano-banana-2';
-  const lastGptModel = 'cx/gpt-image-2';
+  const backupModel = 'cx/gpt-image-2';
   const hash = value => crypto.createHash('sha256').update(value).digest('hex');
   function nextId(id){
     const hex=hash('teplo-manual-server:'+id).slice(0,32);
@@ -49,7 +48,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
         const model = task.model || (channel === 'backup' ? backupModel : primaryModel);
         const body = {model, prompt,
           images:[input,...await references()], background:true, n:1, response_format:'b64_json',output_format:'png'};
-        if (model !== backupModel) Object.assign(body,{size:primarySize,quality:primaryQuality});
+        if (model !== 'flow/nano-banana-2') Object.assign(body,{size:primarySize,quality:primaryQuality});
         options={method:'POST',body:JSON.stringify(body),...(task.round?{headers:{'Idempotency-Key':id}}:{})};
       }
       if (signal?.aborted) return;
@@ -126,7 +125,7 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
       if(state.primary.round) {
         const round=state.primary.round;
         return {status:'failed',server:round,refunded:true,
-          ...(state.failure.offerNext && round<3?{next:{server:round+1,id:nextId(id)}}:{})};
+          ...(readParent && state.failure.offerNext && round===1?{next:{server:round+1,id:nextId(id)}}:{})};
       }
       throw failure(422,'Сервисы не вернули рисунок. Попытка Teplo возвращена.','generation_failed');
     }
@@ -148,11 +147,10 @@ function routedGeneration({ store, provider, reserve, release, saveImage, loadIm
         if(!round || !readParent || nextId(input.parent)!==id)
           throw failure(409,'Недоступный сервер обработки.','invalid_retry');
         const parent=await readParent(input.parent);
-        if(!parent?.failure?.refundedAt || !parent.failure.offerNext || ![1,2].includes(parent.primary?.round) || parent.digest!==digest)
+        if(!parent?.failure?.refundedAt || !parent.failure.offerNext || parent.primary?.round!==1 || parent.digest!==digest)
           throw failure(409,'Недоступный сервер обработки.','invalid_retry');
         round=parent.primary.round+1;
-        // An older server-two task used GPT Image 2 and has no saved model.
-        model=parent.primary.model===backupModel ? lastGptModel : backupModel;
+        model=backupModel;
       }
       let reservation;
       try {reservation=await reserve(input);}

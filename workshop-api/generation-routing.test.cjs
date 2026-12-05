@@ -50,10 +50,10 @@ test('slow queue starts one backup after a minute without polling the primary ea
   assert.equal((await f.call(poll)).needsSource,true);
   await Promise.all([f.call(backup),f.call(backup)]);
   f.tick(5);assert.equal((await f.call(poll)).art,'fast-backup');
-  assert.equal(primaryChecks,1);assert.deepEqual(posts,['gpt-image-2','flow/nano-banana-2']);
+  assert.equal(primaryChecks,1);assert.deepEqual(posts,['gpt-image-2','cx/gpt-image-2']);
   assert.equal(f.credits(),1);
 });
-test('503 and 504 trigger one backup, identical inputs, no high quality setting; winner survives simultaneous checks',async()=>{
+test('503 and 504 trigger one backup, identical inputs and GPT quality settings; winner survives simultaneous checks',async()=>{
   const calls=[];let checks=0;
   const f=fixture(async(url,options)=>{
     if(options?.method==='POST'){
@@ -69,9 +69,9 @@ test('503 and 504 trigger one backup, identical inputs, no high quality setting;
   assert.ok((await f.call(poll)).needsSource);
   await assert.rejects(f.call({...backup,image:'different'}),/Фотография/);
   await Promise.all([f.call(backup),f.call(backup),f.call(poll)]);
-  assert.deepEqual(calls.map(c=>c.model),['gpt-image-2','flow/nano-banana-2']);
+  assert.deepEqual(calls.map(c=>c.model),['gpt-image-2','cx/gpt-image-2']);
   assert.deepEqual(calls[0].images,[source,'ref1','ref2','ref3']);assert.deepEqual(calls[0].images,calls[1].images);
-  assert.equal(calls[1].prompt,calls[0].prompt);assert.equal(calls[1].quality,undefined);
+  assert.equal(calls[1].prompt,calls[0].prompt);assert.equal(calls[1].quality,calls[0].quality);assert.equal(calls[1].size,calls[0].size);
   f.tick(10);const result=await f.call(poll);assert.equal(result.art,'backup');
   assert.equal((await f.call(backup)).art,'backup');assert.equal(f.credits(),1);
 });

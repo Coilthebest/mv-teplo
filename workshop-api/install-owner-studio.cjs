@@ -41,6 +41,10 @@ function install(source) {
   replace('reserve:data=>workshop.reserve(ip,env,iam,data.proof,data.packs)', "reserve:studio ? async()=>({kind:'owner-studio'}) : data=>workshop.reserve(ip,env,iam,data.proof,data.packs)");
   replace('release:reservation=>workshop.release(reservation,iam)', 'release:studio ? async()=>{} : reservation=>workshop.release(reservation,iam)');
   replace('primaryModel:ACTIVE_IMAGE_MODEL,', "primaryModel:studio ? 'flow/nano-banana-2' : ACTIVE_IMAGE_MODEL,");
+  if(source.includes('manualServers:2')) {
+    replace('readParent:id=>cloudRouteStore(visitor,id,iam).read(),','readParent:studio ? undefined : id=>cloudRouteStore(visitor,id,iam).read(),');
+    replace('return request(input.job,{...input,manual:true});','return request(input.job,studio ? input : {...input,manual:true});');
+  }
   return source.trimEnd() + '\n\n' + ownerStudioAccess.toString() + '\n';
 }
 module.exports = {install,ownerStudioAccess};
