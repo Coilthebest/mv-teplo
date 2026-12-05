@@ -95,7 +95,7 @@
     $('#cart-total').textContent = P.money(c.total);
     $('#cart-gifts').hidden = !c.physicalCount;
     $('#cart-gifts').textContent = 'Электронная копия каждого рисунка в HD-качестве — в подарок.';
-    window.TeploCheckout.setOrderState(!!c.physicalCount, promo?.door === true);
+    window.TeploCheckout.setOrderState(c, promo?.door === true);
     if (action && focusedId) {
       const replacement = [...$('#cart-items').querySelectorAll('button')].find(button => button.dataset.cartAction === action && button.dataset.id === focusedId && !button.disabled);
       (replacement || $('#close-cart')).focus({ preventScroll: true });

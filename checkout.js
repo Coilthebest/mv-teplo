@@ -25,6 +25,12 @@
   function updateEstimate(){
     const point=physical && !isDoor() && pickup?.id || null;
     const widgetDate = currentWidgetDate(point);
+    if (tariffEnabled) {
+      const el=$('#pickup-eta');
+      if(widgetDate) showWidgetDate(el,widgetDate);
+      else el.textContent = point && rate?.point===point && rate.label ? rate.label+'. Добавьте один день на изготовление.' : '';
+      return Promise.resolve();
+    }
     if(point===etaPoint && !(quote && quote.expires<=Date.now()) && !(widgetEstimate?.point === point && !widgetDate)) return etaTask;
     if (widgetEstimate && widgetEstimate.expires<=Date.now()) widgetEstimate=null;
     etaPoint=point;quote=null;
@@ -53,9 +59,70 @@
     })():Promise.resolve();
     return etaTask;
   }
-  async function shippingQuote(){await updateEstimate();return quote;}
+  let tariffEnabled=false, basket={total:0,goods:0,assessed:0}, rate=null, rateKey='', rateTimer;
+  const money = n => window.TeploPricing.money(n);
+  function paintRate() {
+    const needsRate = tariffEnabled && physical && !isDoor();
+    const waiting = needsRate && !rate;
+    const customer = needsRate && rate ? rate.customer : 0;
+    $('#cart-delivery-price').textContent = waiting ? (pickup ? 'Уточняем тариф' : 'После выбора ПВЗ') : money(customer);
+    $('#cart-total').textContent = waiting ? money(basket.total)+' + доставка' : money(basket.total+customer);
+    $('#cart-floating-total').textContent = money(basket.total+customer);
+    const panel=$('#pickup-contribution');
+    panel.hidden = !needsRate || !rate || rate.tariff <= 40000;
+    if (panel.hidden) return;
+    $('#pickup-rate').textContent = money(rate.tariff);
+    $('#pickup-share').textContent = '−'+money(rate.tariff-customer);
+    $('#pickup-due').textContent = money(customer);
+    const steps=[];
+    for (const [threshold,limit] of [[250000,50000],[300000,60000]]) {
+      if (basket.goods < threshold && rate.tariff > (limit === 50000 ? 40000 : 50000)) {
+        const line=document.createElement('p');
+        line.textContent='При заказе от '+money(threshold)+' оплатим до '+money(limit)+' доставки. До этой суммы ещё '+money(threshold-basket.goods)+'.';
+        steps.push(line);
+      }
+    }
+    $('#pickup-steps').replaceChildren(...steps);
+  }
+  function refreshRate(force=false) {
+    const point = tariffEnabled && physical && !isDoor() && pickup?.id;
+    const {goods,assessed}=basket;
+    const key=point ? JSON.stringify([point,goods,assessed]) : '';
+    if (!force && rateKey===key) {paintRate();return;}
+    rateKey=key;rate=null;clearTimeout(rateTimer);
+    const seq=++rateVersion;
+    $('#pickup-retry').hidden=true;
+    paintRate();
+    if (!point) return;
+    fetch('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=delivery-estimate',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({point,goods,assessed}),signal:AbortSignal.timeout(10000)
+    }).then(async response=>{
+      const q=response.ok && await response.json();
+      if (seq!==rateVersion) return;
+      if (q.point!==point || q.goods!==goods || q.assessed!==assessed || !q.signature || !Number.isSafeInteger(q.tariff) ||
+          q.tariff<0 || !Number.isSafeInteger(q.customer) || q.customer<0 || q.customer>q.tariff || !(q.expires>Date.now())) throw Error();
+      rate=q;paintRate();updateEstimate();
+      rateTimer=setTimeout(()=>refreshRate(true),Math.max(1,q.expires-Date.now()));
+    }).catch(()=>{
+      if (seq!==rateVersion) return;
+      $('#cart-delivery-price').textContent='Не удалось рассчитать';
+      $('#pickup-retry').hidden=false;
+    });
+  }
+  let rateVersion=0;
+  $('#pickup-retry').addEventListener('click',()=>refreshRate(true));
+  function enableTariff(active) {tariffEnabled=active;refreshRate(true);updateEstimate();}
+  async function shippingQuote(cart,recipient){
+    if (!tariffEnabled || recipient.deliveryMethod!=='pickup') {await updateEstimate();return quote;}
+    if (!rate || rate.expires<=Date.now() || rate.point!==recipient.pickup?.id || rate.goods!==cart.subtotal-cart.discount ||
+        rate.assessed!==cart.rows.reduce((n,r)=>n+(r.product==='digital'?0:r.qty*r.unit-r.discount),0)) {
+      refreshRate(true);throw Error('Дождитесь расчёта доставки, проверьте итог и нажмите «Оплатить».');
+    }
+    return rate;
+  }
   function drawPickup() {
     updateEstimate();
+    refreshRate();
     $('#delivery-choice').hidden = !physical || !allowDoor;
     $('#door-field').hidden = !isDoor();
     $('.cart-shipping-method').textContent = isDoor() ? 'до двери' : 'до ПВЗ Яндекс Маркета';
@@ -101,10 +168,11 @@
     const result = R.validate(raw(), physical, allowDoor); showErrors(result.errors, focus);
     return result;
   }
-  function setOrderState(hasPhysical, doorEligible) {
+  function setOrderState(cart, doorEligible) {
+    basket={total:cart.total,goods:cart.subtotal-cart.discount,assessed:cart.rows.reduce((n,r)=>n+(r.product==='digital'?0:r.qty*r.unit-r.discount),0)};
     if (doorEligible && !allowDoor) $('#delivery-method').value = 'door';
     allowDoor = !!doorEligible;
-    physical = hasPhysical;
+    physical = !!cart.physicalCount;
     drawPickup();
     $('#recipient-delivery').hidden = !physical;
     $('#digital-contact-note').hidden = physical;
@@ -186,5 +254,5 @@
       }
     } catch { db = null; }
   })();
-  window.TeploCheckout = Object.freeze({ ready, validate, setOrderState, shippingQuote });
+  window.TeploCheckout = Object.freeze({ ready, validate, setOrderState, shippingQuote, enableTariff });
 })();

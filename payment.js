@@ -84,13 +84,14 @@ window.startPayment = function(getCart, enablePromo) {
         const suffix=' · ПВЗ '+point.id;
         point.address=point.address.slice(0,500-suffix.length)+suffix;
       }
-      const order={items,pack:cart.pack,total:cart.total,promoCode:cart.promoCode,recipient:recipient.data};
+      const shippingQuote=await window.TeploCheckout.shippingQuote(cart,recipient.data);
+      const deliveryCost=recipient.data.deliveryMethod==='pickup' ? shippingQuote?.customer || 0 : 0;
+      const order={items,pack:cart.pack,total:cart.total+deliveryCost,promoCode:cart.promoCode,recipient:recipient.data};
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(order)));
       const fingerprint=Array.from(new Uint8Array(digest)).join('-');
       if (!attempt || attempt.fingerprint!==fingerprint || Date.now()-attempt.started>12*3600000) {
         attempt={fingerprint,attempt:crypto.randomUUID(),started:Date.now()};localStorage.setItem(key,JSON.stringify(attempt));
       }
-      const shippingQuote=await window.TeploCheckout.shippingQuote();
       const result=await request('payment-create',{...order,shippingQuote,attempt:attempt.attempt,started:attempt.started});
       attempt.order=result.order;
       if (result.url && new URL(result.url).protocol==='https:') attempt.url=result.url;
@@ -105,6 +106,7 @@ window.startPayment = function(getCart, enablePromo) {
   request('payment-config').then(async config=>{
     if (!config.enabled) throw Error();
     live=config.mode==='live';
+    window.TeploCheckout.enableTariff(config.pickupTariff === true);
     paperOptionsReady=config.giftPapers === true;
     document.querySelector('#checkout-receipt').hidden=!live;
     receiptEmail.required=live;

@@ -50,6 +50,13 @@ function matches(row,items,rule) {
   const count=items.reduce((n,i)=>n+i.qty,0);
   return rule.assortments.some(group=>count<=group.maxUnits && items.every(i=>group.products.includes(i.product)));
 }
+function bookingLimit(row) {
+  const charge=row.deliveryCharge;
+  if (!charge) return policy.maxRubles;
+  if (![40000,50000,60000].includes(charge.limit) || !Number.isSafeInteger(charge.tariff) || charge.tariff<0 ||
+      charge.customer !== Math.max(0,charge.tariff-charge.limit)) throw Error('Invalid delivery charge');
+  return (charge.limit+charge.customer)/100;
+}
 function readyAt(now,days,hour) {
   const msk=new Date(now+3*3600000);
   return new Date(Date.UTC(msk.getUTCFullYear(),msk.getUTCMonth(),msk.getUTCDate()+days,hour-3)).toISOString();
@@ -115,8 +122,8 @@ async function run(){
         const {offers}=await act('quote',{parcel:manual.parcel||{dx:policy.lengthCm,dy:policy.heightCm,dz:policy.widthCm,weight_gross:policy.weightGrams},
           ready:manual.ready||readyAt(Date.now(),policy.days,policy.hourMoscow)});
         const offer=offers.sort((a,b)=>parseFloat(a.price)-parseFloat(b.price))[0];
-        const limit=manual.limit??policy.maxRubles;
-        if(limit!==null&&parseFloat(offer.price)>limit){
+        const limit=manual.limit??bookingLimit(row);
+        if(parseFloat(offer.price)>limit){
           await notify('Расчёт Яндекса '+offer.price+'. Стоимость выше лимита. Для изменения лимита: https://github.com/Coilthebest/mv-teplo/actions/workflows/dispatch-orders.yml → Run workflow, код '+manual.selector+'.');s.manual=true;save();
           continue;
         }
@@ -142,5 +149,5 @@ async function run(){
   if(env.INPUT_REFERENCE&&!matched)throw Error('Order reference not found');
   if(failed)throw Error('Some shipments need attention');
 }
-module.exports={matches,pointId,readyAt,physicalItems};
+module.exports={matches,pointId,readyAt,physicalItems,bookingLimit};
 if(require.main===module)run().catch(()=>{console.error('Delivery synchronization requires attention.');process.exitCode=1;});

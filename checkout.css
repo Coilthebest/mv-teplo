@@ -62,3 +62,15 @@
 
 .choose-pickup .pickup-arrow{width:16px;height:16px}
 #pickup-eta { font-size:14px; line-height:1.65; color:#465237; font-weight:600; }
+
+.pickup-contribution {margin:12px 0;padding:16px;border:1px solid #dfc7a6;border-radius:12px;background:#fff9ed;color:#563821}
+.pickup-contribution[hidden],.pickup-retry[hidden]{display:none}
+.pickup-contribution h4 {margin:0 0 6px;font-size:1.04rem}
+.pickup-contribution p {margin:0;font-size:.88rem;line-height:1.45}
+.pickup-contribution dl {margin:12px 0 0}
+.pickup-contribution dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:5px 0}
+.pickup-contribution dd {margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pickup-contribution dl>div:last-child {border-top:1px solid #e6d4bb;padding-top:7px;font-weight:700}
+#pickup-steps:not(:empty) {margin-top:12px}
+#pickup-steps p+p {margin-top:5px}
+.pickup-retry {margin:8px 0;padding:6px 0;color:#694329;text-decoration:underline;background:none;border:0;cursor:pointer}

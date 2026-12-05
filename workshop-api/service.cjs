@@ -54,7 +54,7 @@ async function manage(body,env,iam) {
       rows.push({id,number:r.number,created:r.order.started,total:r.order.total,test:r.order.test,stage:r.stage,receipt:r.handover?.status,
         shippingEnabled:Boolean(env.YANDEX_DELIVERY_TOKEN),shipment:r.shipping?{requestId:r.shipping.requestId,pending:Boolean(r.shipping.pending),notified:Boolean(r.shipping.notified),status:r.shipping.status}:null,
         notified:Boolean(notice?.messageId),method:r.method,name:recipient.name,phone:recipient.phone,address:recipient.pickup?.address||recipient.doorAddress||recipient.manualAddress||'',
-        pack:r.order.pack,promo:r.order.promoCode,items:r.order.items.map(item=>({name:pricing.productName(item),marked:item.product==='tshirt' && item.unit*item.qty>(item.discount||0),format:item.format,color:item.shirtColor,
+        deliveryCharge:r.order.deliveryCharge,pack:r.order.pack,promo:r.order.promoCode,items:r.order.items.map(item=>({name:pricing.productName(item),marked:item.product==='tshirt' && item.unit*item.qty>(item.discount||0),format:item.format,color:item.shirtColor,
           qty:item.qty,caption:item.caption,year:item.year,amount:item.unit*item.qty-(item.discount||0)}))});
     }));
     return {shippingEnabled:Boolean(env.YANDEX_DELIVERY_TOKEN),rows:rows.sort((a,b)=>b.created-a.created)};
@@ -119,7 +119,7 @@ function settlementLines(original, order, marks, create) {
     if (row.payment_mode === 'full_payment') continue;
     advance += unit * qty;
     const {description, amount, vat_code, payment_subject, measure} = row;
-    if (!description || !Number.isInteger(vat_code) || !['commodity','marked'].includes(payment_subject))
+    if (!description || !Number.isInteger(vat_code) || (!['commodity','marked'].includes(payment_subject) && !(payment_subject === 'service' && description === 'Доставка до пункта выдачи' && qty === 1 && unit === order.deliveryCharge?.customer)))
       fail(409, 'Для этих позиций нужна сверка первого чека в ЮKassa.');
     const shirt = description === 'Футболка';
     if (!shirt && payment_subject === 'marked') fail(409, 'Сверьте маркировку товара в ЮKassa.');
