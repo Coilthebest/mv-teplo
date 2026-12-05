@@ -203,13 +203,23 @@
     } catch { /* The in-page return button still works if browser history is unavailable. */ }
   }
 
+  function leaveCartEditForBrowsing() {
+    if (!state.editingCartId) return;
+    // Keep the artwork and text, but a browsed product must never replace a cart row.
+    $('#item-quantity').value = 1;
+    endCartEdit();
+    queueDraft();
+  }
+
   function restoreGiftView(entry, focus = false) {
     if (!phoneLayout.matches || !entry) return false;
     if (entry.view === 'grid') {
+      leaveCartEditForBrowsing();
       showGiftGrid(true, focus);
       return true;
     }
     if (entry.view !== 'detail' || !Object.hasOwn(products, entry.product)) return false;
+    leaveCartEditForBrowsing();
     const validFormat = products[entry.product].formats.includes(entry.format);
     if (entry.product === 'garland' && validFormat) garland.setFormat(entry.format);
     setProduct(entry.product, entry.material);
@@ -1063,6 +1073,7 @@
     button.append(price);
     button.addEventListener('click', () => {
       const fromGrid = phoneLayout.matches && previewStage.classList.contains('workshop-grid');
+      if (fromGrid) leaveCartEditForBrowsing();
       if (fromGrid && button.dataset.giftFormat) garland.setFormat(format);
       setProduct(product, material);
       if (fromGrid) {
@@ -1073,6 +1084,7 @@
     });
   }
   showGridButton.addEventListener('click', () => {
+    leaveCartEditForBrowsing();
     if (phoneLayout.matches && history.state?.[giftHistoryKey]?.view === 'detail') history.back();
     else showGiftGrid(true);
   });
