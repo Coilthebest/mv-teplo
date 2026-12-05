@@ -41,7 +41,7 @@
   <script src="payment.js?v=pickup-share1" defer></script>
   <script src="story-storage.js?v=1" defer></script>
   <script src="cart.js?v=pickup-share1" defer></script>
-  <link rel="stylesheet" href="illustration.css?v=generation-link1">
+  <link rel="stylesheet" href="illustration.css?v=drawing-status1">
   <script src="illustration.js?v=manual-servers1" defer></script>
   <script src="preview-mark.js" defer></script>
   <script src="print-placement.js?v=product-preview1" defer></script>
@@ -53,7 +53,7 @@
   <link rel="stylesheet" href="hero-responsive.css?v=compact-story2">
   <script src="feedback.js?v=gift-photo1" defer></script>
   <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=matte-card-2" defer></script>
+  <script src="app.js?v=drawing-status1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -417,7 +417,7 @@
                     <path class="draw-mountains" pathLength="1" d="M16 44l16-17 12 12 9-10 12 14" stroke="#876944"/>
                     <path class="draw-hills" pathLength="1" d="M16 48q13-11 25-4t24 2" stroke="#81916e"/>
                     <circle class="draw-sun" cx="48" cy="21" r="4" fill="#daa352"/>
-                  </g><path d="M30 56h19" stroke="#c8a47b" stroke-linecap="round"/></g></svg><h2 id="drawing-title">Рисуем вашу иллюстрацию</h2><p id="drawing-time" role="status">Обычно это занимает 1–2 минуты.</p><button id="drawing-dismiss" type="button" class="button button-outline" hidden>Свернуть ожидание</button></dialog>
+                  </g><path d="M30 56h19" stroke="#c8a47b" stroke-linecap="round"/></g></svg><h2 id="drawing-title">Рисуем вашу иллюстрацию</h2><p id="drawing-time" role="status">Обычно это занимает 1–2 минуты.</p><div class="drawing-actions"><button id="drawing-action" type="button" class="button button-primary" hidden></button><button id="drawing-dismiss" type="button" class="button button-outline">Свернуть</button></div></dialog>
   <dialog id="delete-story-dialog" aria-labelledby="delete-story-title" aria-describedby="delete-story-description">
     <form method="dialog">
       <h2 id="delete-story-title">Удалить фото?</h2>
@@ -505,6 +505,7 @@
     </div><p id="cart-storage-note" class="cart-storage-note">Корзина и фотографии сохраняются только в этом браузере. Данные получателя запоминаются по вашему выбору.</p>
   </dialog>
   <dialog id="pickup-dialog" class="pickup-dialog" aria-labelledby="pickup-dialog-title"><div class="pickup-dialog-header"><div><p class="eyebrow">Ближе к вам</p><h2 id="pickup-dialog-title">Пункт выдачи Яндекс Маркета</h2><p id="pickup-city-label"></p></div><button type="button" id="close-pickup" class="cart-close" aria-label="Закрыть выбор пункта выдачи">×</button></div><p id="pickup-map-status" class="pickup-map-status" role="status">Загружаем карту…</p><div id="pickup-frame-slot" class="pickup-frame-slot"></div><div class="pickup-dialog-footer"><span>Выберите пункт на карте и подтвердите выбор в его карточке.</span></div></dialog>
+  <button type="button" id="drawing-open" aria-haspopup="dialog" aria-controls="drawing-dialog" hidden>Статус иллюстрации</button>
   <button type="button" id="cart-floating" class="cart-floating" data-open-cart hidden><span>Корзина · <b data-cart-count>0</b></span><strong id="cart-floating-total"></strong><span aria-hidden="true">↗</span></button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

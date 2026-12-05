@@ -70,6 +70,10 @@
   const tshirtColors = teploShirtColors;
   const state = { upload: null, product: 'frame', material: 'sticker', shirtColor: 'white', shirtSize: 'M', sourceFile: null, sourceHash: null, editingCartId: null, illustration: null, illustrationFile: null, shirtPrint: null, job: null, generating: false, legacy: false };
   const AI = window.TeploIllustration;
+  const drawingDialog = $('#drawing-dialog');
+  const drawingOpen = $('#drawing-open');
+  const drawingAction = $('#drawing-action');
+  const drawingDismiss = $('#drawing-dismiss');
   function layout(value={}) {
     const bound=(v,min,max,initial)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):initial;
     return {scale:bound(value.scale,65,150,100),x:bound(value.x,-100,100,0),y:bound(value.y,-100,100,0)};
@@ -143,6 +147,7 @@
   }
 
   function resetUpload() {
+    drawingOpen.hidden = true;
     uploadVersion++;
     if (uploadUrl) URL.revokeObjectURL(uploadUrl);
     uploadUrl = null;
@@ -471,6 +476,7 @@
       aiStatus('Иллюстрация готова. Выберите подарок или измените надпись.');
     } else if (state.job?.failed) {
       showGenerationFailure(state.job.failed);
+      if (state.job.minimized) finishDrawingStatus(false);
     } else if (!state.job || !aiConfig.ready) {
       $('#ai-retry').hidden = false;
       $('#ai-retry').textContent = state.job ? 'Продолжить ожидание' : 'Создать иллюстрацию';
@@ -536,14 +542,25 @@
   function showGenerationFailure(result) {
     const button = $('#ai-retry');
     const label = result.next ? 'Попробовать сервер ' + result.next.server : 'Повторить обработку';
-    const message = (result.next ? 'Сервер ' + result.server + ' не смог создать иллюстрацию.' : 'Не удалось создать иллюстрацию.') +
+    const message = (result.next ? 'Сервер ' + result.server + ' не вернул иллюстрацию. Можно попробовать сервер ' + result.next.server + '.' : 'Не удалось создать иллюстрацию.') +
       ' Фото сохранено. Попытка возвращена.' + (result.next ? '' : ' Попробуйте чуть позже.');
     aiStatus(message,true);
     button.textContent = label;
     button.hidden = false;
   }
+  function finishDrawingStatus(ready) {
+    drawingDialog.dataset.result = ready ? 'ready' : 'retry';
+    $('#drawing-title').textContent = ready ? 'Иллюстрация готова' : 'Статус иллюстрации';
+    $('#drawing-time').textContent = $('#ai-status').textContent;
+    drawingAction.textContent = ready ? 'Посмотреть иллюстрацию' : $('#ai-retry').textContent;
+    drawingAction.hidden = false;
+    drawingDismiss.textContent = 'Закрыть';
+    drawingOpen.textContent = ready ? 'Иллюстрация готова' : 'Статус иллюстрации';
+    drawingOpen.hidden = false;
+  }
   async function retryGeneration() {
     if (state.generating || !state.upload) return;
+    if (state.job && typeof state.job === 'object') delete state.job.minimized;
     if (!state.job?.failed) return state.job ? runGeneration() : confirmPhoto();
     const previous = state.job;
     const next = previous.failed.next;
@@ -552,20 +569,22 @@
   }
   async function runGeneration() {
     if (!state.upload || state.generating) return;
-    const dialog = $('#drawing-dialog');
     const time = $('#drawing-time');
+    drawingDialog.dataset.result = '';
+    drawingAction.hidden = true;
+    drawingDismiss.textContent = 'Свернуть';
+    drawingOpen.textContent = 'Статус иллюстрации';
+    drawingOpen.hidden = !state.job?.minimized;
+    $('#drawing-title').textContent = 'Рисуем вашу иллюстрацию';
     time.textContent = 'Обычно это занимает 1–2 минуты.';
-    dialog.showModal();
+    if (drawingOpen.hidden && !drawingDialog.open) drawingDialog.showModal();
     state.generating = true; $('#ai-panel').setAttribute('aria-busy', 'true'); $('#ai-retry').hidden = true;
     $('#photo-input').disabled = true; $('#reset-button').disabled = true; updatePreviewMode(); updatePurchase();
     let completed = false;
     const version = uploadVersion;
     aiStatus('Рисуем вашу иллюстрацию. Обычно это занимает 1–2 минуты.');
-    const dismiss = $('#drawing-dismiss');
-    dismiss.hidden = true;
     const waitNotice = setTimeout(() => {
-      time.textContent = 'Обработка ещё идёт. Можно свернуть это окно.';
-      dismiss.hidden = false;
+      time.textContent = 'Обработка ещё идёт. Мы проверяем, готова ли иллюстрация.';
     }, 105000);
     try {
       aiConfig = await AI.config();
@@ -575,6 +594,7 @@
       if (!state.job && aiConfig.routingVersion === 2) {
         state.job = AI.prepareJob(state.upload);
         if (aiConfig.manualServers === 3) state.job.manual = true;
+        if (!drawingOpen.hidden) state.job.minimized = true;
         await persistDraft();
       }
       const routed = state.job?.version === 2;
@@ -623,10 +643,15 @@
       $('#ai-retry').textContent = state.job ? 'Проверить готовый рисунок' : 'Повторить обработку'; $('#ai-retry').hidden = false;
     } finally {
       clearTimeout(waitNotice);
-      dialog.close();
       state.generating = false; $('#ai-panel').setAttribute('aria-busy', 'false'); $('#photo-input').disabled = false; $('#reset-button').disabled = false;
       updatePreviewMode(); updatePurchase(); updateCaption();
-      if (completed && version === uploadVersion) {
+      if (version !== uploadVersion) {
+        drawingDialog.close();
+      } else if (!completed || !drawingOpen.hidden) {
+        finishDrawingStatus(completed);
+        if (completed && phoneLayout.matches) showGiftGrid(true, false);
+      } else {
+        drawingDialog.close();
         if (phoneLayout.matches) {
           showGiftGrid(true);
         } else {
@@ -863,6 +888,7 @@
       }
       if (uploadUrl) URL.revokeObjectURL(uploadUrl);
       uploadUrl = objectUrl;
+      drawingOpen.hidden = true;
       storyId = crypto.randomUUID(); photoHash = null; state.editingCartId = null;
       state.upload = image;
       state.sourceFile = file;
@@ -1151,7 +1177,28 @@
   }));
   $('#photo-input').addEventListener('change', event => addPhoto(event.target.files[0], pendingPhotoSlot));
   $('#ai-retry').addEventListener('click', retryGeneration);
-  $('#drawing-dismiss').addEventListener('click', () => $('#drawing-dialog').close());
+  drawingOpen.addEventListener('click', () => {
+    if (!drawingDialog.open) drawingDialog.showModal();
+  });
+  drawingDismiss.addEventListener('click', () => {
+    drawingOpen.hidden = false;
+    if (state.job && typeof state.job === 'object') {
+      state.job.minimized = true;
+      persistDraft();
+    }
+    drawingDialog.close();
+    drawingOpen.focus({preventScroll:true});
+  });
+  drawingAction.addEventListener('click', () => {
+    drawingDialog.close();
+    drawingOpen.hidden = true;
+    if (drawingDialog.dataset.result === 'ready') {
+      if (phoneLayout.matches) showGiftGrid(true);
+      else previewStage.scrollIntoView({block:'center'});
+    } else {
+      retryGeneration();
+    }
+  });
   $('#preview-upload').addEventListener('click', () => choosePhoto());
   const zone = $('#drop-zone');
   zone.addEventListener('click', () => choosePhoto());

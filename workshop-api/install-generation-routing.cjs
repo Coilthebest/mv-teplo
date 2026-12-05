@@ -67,6 +67,12 @@ async function handleGenerationRoute(event,context,workshop) {
   return request(input.job,input);
 }
 function install(source){
+  if (source.includes('manualServers:3')) {
+    const start=source.indexOf('function routedGeneration(');
+    const end=source.indexOf('\nfunction cloudRouteStore(',start);
+    if(start<0 || end<0) throw Error('Manual generation router not found');
+    return source.slice(0,start)+require('./manual-generation-routing.cjs').toString()+'\n'+source.slice(end);
+  }
   const route=require('./generation-routing.cjs');
   function replace(a,b){if(source.split(a).length!==2)throw Error('Unexpected function source: '+a.slice(0,70));source=source.replace(a,()=>b);}
   replace('    async fetch(request, env = {}) {','    generationPrompt:stylePrompt,\n    async fetch(request, env = {}) {');
