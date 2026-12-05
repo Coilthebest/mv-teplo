@@ -16,16 +16,36 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request, urllib.error, concurrent.futures
+          import base64, datetime, hashlib, hmac, json, os, re, sys, urllib.error, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client=urllib.request.build_opener(NoRedirect())
           bot=os.environ['TELEGRAM_BOT_TOKEN']
-          def probe(label, url, payload, headers):
+          chat=os.environ['TELEGRAM_CHAT_ID']
+          def post(label, url, payload, headers=None):
+              req=urllib.request.Request(url,json.dumps(payload).encode(),{'Content-Type':'application/json', **(headers or {})})
               try:
-                  request=urllib.request.Request(url,json.dumps(payload).encode(),{'Content-Type':'application/json',**headers})
-                  with urllib.request.urlopen(request,timeout=18) as res: print(label, res.status,flush=True)
-              except urllib.error.HTTPError as e: print(label,'HTTP',e.code,flush=True)
-              except Exception as e: print(label,type(e).__name__,type(getattr(e,'reason',None)).__name__,flush=True)
-          with concurrent.futures.ThreadPoolExecutor(3) as pool:
-              pool.submit(probe,'telegram bot','https://api.telegram.org/bot'+bot+'/getMe',{}, {})
-              pool.submit(probe,'telegram recipient','https://api.telegram.org/bot'+bot+'/getChat',{'chat_id':os.environ['TELEGRAM_CHAT_ID']},{})
-              pool.submit(probe,'studio access control','https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=owner-nano',{'action':'check'},{'Origin':'https://mv-teplo.ru'})
+                  with client.open(req,timeout=22) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e: raise SystemExit(label+' returned HTTP '+str(e.code)) from None
+              except Exception as e: raise SystemExit(label+' response unavailable ('+type(e).__name__+')') from None
+          def tg(method,body):
+              data=post(method,'https://api.telegram.org/bot'+bot+'/'+method,body)
+              if not data.get('ok'): raise SystemExit(method+' was rejected')
+              return data['result']
+          if not re.fullmatch(r'[1-9]\d*',chat): sys.exit('Owner chat configuration is missing')
+          me=tg('getMe',{})
+          recipient=tg('getChat',{'chat_id':chat})
+          if me.get('username','').lower()!='mv_teplo_bot' or recipient.get('type')!='private' or str(recipient.get('id'))!=chat: sys.exit('Owner private chat verification failed')
+          def studio(body):
+              return post('Studio '+body['action'],'https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=owner-nano',body,{'Origin':'https://mv-teplo.ru'})
+          token=base64.urlsafe_b64encode(hmac.digest(bot.encode(),b'teplo-feedback-admin-v2','sha256')).decode().rstrip('=')
+          access=studio({'action':'access','token':token}).get('pass','')
+          if not re.fullmatch(r'\d{13}\.[A-Za-z0-9_-]{43}',access): sys.exit('Studio did not issue access')
+          ready=studio({'action':'check','pass':access})
+          if ready.get('ready') is not True or ready.get('model')!='flow/nano-banana-2': sys.exit('Studio readiness check failed')
+          expiry=datetime.datetime.fromtimestamp(int(access.split('.')[0])/1000,datetime.timezone(datetime.timedelta(hours=3))).strftime('%d.%m в %H:%M')
+          result=tg('sendMessage',{'chat_id':chat,'protect_content':True,'link_preview_options':{'is_disabled':True},'text':'Твоя личная студия Nano Banana 2. Нажми кнопку внизу, затем «Загрузить фото и создать». Ссылка действует до '+expiry+' по Москве.','reply_markup':{'inline_keyboard':[[{'text':'Открыть студию Nano Banana 2','url':'https://mv-teplo.ru/nano-studio.html#'+access}]]}})
+          if not isinstance(result.get('message_id'),int) or str(result.get('chat',{}).get('id'))!=chat: sys.exit('Telegram receipt missing')
+          print('CONFIRMED_MESSAGE',result['message_id'],'VALID_UNTIL_MSK',expiry)
           PY
