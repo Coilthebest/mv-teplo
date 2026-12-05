@@ -83,7 +83,7 @@
   };
   const panel = el('section', '', 'teplo-analytics-panel');
   panel.setAttribute('aria-label', 'Настройки статистики');
-  panel.hidden = !!choice;
+  panel.hidden = true;
   const copy = el('p', 'Разрешить статистику посещений? Отказ не влияет на работу сайта. ');
   const info = el('a','Подробнее'); info.href = '/privacy.html#analytics-privacy'; copy.append(info);
   const actions = el('div', '', 'teplo-analytics-actions');
@@ -98,6 +98,7 @@
     choice = value;
     try { localStorage.setItem(KEY,value); } catch {}
     panel.hidden = true;
+    settings.focus({preventScroll:true});
     if (value === 'yes') start();
     else {
       stop();
@@ -108,10 +109,7 @@
   const yes = button('Разрешить', () => select('yes'));
   actions.append(no,yes);
   panel.append(copy,actions);
-  const header = document.querySelector('header');
-  if (header) header.after(panel); else document.body.prepend(panel);
-  const footer = document.querySelector('footer');
-  if (footer) footer.append(settings); else document.body.append(settings);
+  (document.querySelector('footer') || document.body).append(settings, panel);
   window.addEventListener('storage', e => {
     if (e.key !== KEY && e.key !== null) return;
     if (read() === 'yes' && choice !== 'yes') location.reload();

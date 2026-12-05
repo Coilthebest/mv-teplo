@@ -5,7 +5,7 @@ const path=require('node:path');
 const {renderSnapshot}=require('./feedback-snapshot.cjs');
 const root=path.resolve(__dirname,'..'),output=path.join(root,'_site');
 const site='https://mv-teplo.ru';
-const analyticsTags='  <link rel="stylesheet" href="/analytics.css?v=1">\n  <script src="/analytics.js?v=2" defer></script>\n';
+const analyticsTags='  <link rel="stylesheet" href="/analytics.css?v=1">\n  <script src="/analytics.js?v=3" defer></script>\n';
 function withAnalytics(html) {
   if(!/<\/head>/i.test(html)) throw Error('Analytics requires a page head');
   return html.replace(/<\/head>/i,analyticsTags+'</head>');
