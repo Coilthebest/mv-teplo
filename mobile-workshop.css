@@ -123,3 +123,8 @@
   #gift-settings select,#gift-settings input {font-size:16px}
   .builder #gift-settings #physical-minimum-note:not([hidden]) {display:block}
 }
+
+/* The unit price already sits next to quantity. Show a separate total only for multiple items. */
+.preview-bottom .preview-total[hidden] { display:none; }
+.preview-bottom .preview-total { flex:0 0 auto; display:grid; gap:2px; text-align:right; }
+.preview-bottom .preview-total small { color:#775e48; font-size:12px; line-height:1.2; }

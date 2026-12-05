@@ -889,7 +889,9 @@
     $('#magnet-upload-note').hidden = state.product !== 'magnet';
     if (state.product === 'magnet') $('#magnet-upload-price').textContent = P.money(price);
     $('#physical-minimum-note').hidden = isDigital || state.product === 'garland';
-    $('#preview-price').textContent = P.money(price * P.quantity($('#item-quantity').value));
+    const quantity = P.quantity($('#item-quantity').value);
+    $('#preview-price').textContent = P.money(price * quantity);
+    $('#preview-total').hidden = quantity <= 1;
     $('#digital-help').hidden = !isDigital;
     const action = state.editingCartId ? 'Обновить в корзине' : 'Добавить в корзину';
     const quality = state.product === 'magnet' ? ' · ' + P.names.magnet : '';
