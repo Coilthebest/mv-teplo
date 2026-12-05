@@ -5,6 +5,11 @@ const path=require('node:path');
 const {renderSnapshot}=require('./feedback-snapshot.cjs');
 const root=path.resolve(__dirname,'..'),output=path.join(root,'_site');
 const site='https://mv-teplo.ru';
+const analyticsTags='  <link rel="stylesheet" href="/analytics.css?v=1">\n  <script src="/analytics.js?v=1" defer></script>\n';
+function withAnalytics(html) {
+  if(!/<\/head>/i.test(html)) throw Error('Analytics requires a page head');
+  return html.replace(/<\/head>/i,analyticsTags+'</head>');
+}
 const endpoint='https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=feedback';
 async function publicFeedback() {
   let failure;
@@ -26,13 +31,22 @@ async function main() {
     if(entry.isFile()&&(entry.name==='CNAME'||/\.(html|js|css|png|ico|xml|txt)$/.test(entry.name)))await fs.copyFile(path.join(root,entry.name),path.join(output,entry.name));
   }
   for(const directory of ['assets','podarki'])await fs.cp(path.join(root,directory),path.join(output,directory),{recursive:true});
-  await fs.writeFile(path.join(output,'index.html'),rendered.html);
+  const pages=['privacy.html'];
+  for(const entry of await fs.readdir(path.join(output,'podarki'),{withFileTypes:true})){
+    if(entry.isDirectory())pages.push(path.join('podarki',entry.name,'index.html'));
+  }
+  for(const page of pages){
+    const file=path.join(output,page);
+    await fs.writeFile(file,withAnalytics(await fs.readFile(file,'utf8')));
+  }
+  const publishedIndex=withAnalytics(rendered.html);
+  await fs.writeFile(path.join(output,'index.html'),publishedIndex);
   await fs.writeFile(path.join(output,'.nojekyll'),'');
   let changed=true;
   if(process.env.GITHUB_EVENT_NAME==='schedule'){
     try{
       const current=await fetch(site+'/',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-      if(current.ok)changed=(await current.text())!==rendered.html;
+      if(current.ok)changed=(await current.text())!==publishedIndex;
     }catch{/* Publishing a fresh snapshot is safe if comparison is unavailable. */}
   }
   if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,`changed=${changed}\n`);

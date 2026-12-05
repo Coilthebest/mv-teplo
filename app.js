@@ -611,6 +611,7 @@
       state.sealedArtwork = response.sealedArtwork; state.job = null;
       await persistDraft(); aiStatus(phoneLayout.matches ? 'Иллюстрация готова.' : 'Иллюстрация готова. Добавьте название и год — они меняются без новой обработки.');
       completed = true;
+      window.TeploAnalytics?.event('illustration_ready');
     } catch (error) {
       if (!error.network && !error.keepJob && error.code !== 'image_no_output') state.job = null;
       await persistDraft();
@@ -960,6 +961,7 @@
         draw();
         item.preview = await new Promise((resolve,reject) => TeploMockups.withBackground(canvas).toBlob(blob => blob ? resolve(blob) : reject(Error('preview_failed')), 'image/jpeg', .88));
         await TeploCart.add(item, editId);
+        if (!editId) window.TeploAnalytics?.event('add_to_cart');
         endCartEdit();
         $('#item-quantity').value = 1;
         notify(editId ? 'Гирлянда обновлена в корзине.' : 'Гирлянда добавлена в корзину.');
@@ -998,6 +1000,7 @@
       if (item.product === 'digital' && (pos.scale !== 100 || pos.x || pos.y)) artworkParts.push(pos);
       item.artworkKey = JSON.stringify(artworkParts);
       await window.TeploCart.add(item, editId);
+      if (!editId) window.TeploAnalytics?.event('add_to_cart');
       endCartEdit();
       $('#item-quantity').value = 1;
       updatePurchase();

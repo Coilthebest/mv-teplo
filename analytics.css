@@ -1,0 +1,8 @@
+.teplo-analytics-panel{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;padding:8px 16px;background:#f6ead4;color:#442918;border-bottom:1px solid #e1ccad;font:14px/1.35 system-ui,sans-serif}
+.teplo-analytics-panel[hidden]{display:none}
+.teplo-analytics-panel p{margin:0;max-width:44ch}
+.teplo-analytics-panel a{color:inherit;text-decoration:underline}
+.teplo-analytics-actions{display:flex;gap:8px}
+.teplo-analytics-actions button{border:1px solid #af8a65;border-radius:8px;padding:4px 11px;min-height:44px;background:#fff9ed;color:#442918;font:inherit;cursor:pointer}
+.teplo-analytics-actions button:focus-visible,.teplo-analytics-settings:focus-visible{outline:2px solid #975a28;outline-offset:2px}
+.teplo-analytics-settings{display:block;margin:10px auto;padding:10px 12px;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:.875rem;cursor:pointer}
