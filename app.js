@@ -187,6 +187,39 @@
     $('#add-to-cart').disabled = !canOrderProduct() || savingCart || state.generating;
   }
 
+  // A phone card opened from the product grid owns exactly one history entry.
+  // Don't add entries for startup, deep links, or switching between desktop controls.
+  const giftHistoryKey = 'teploGiftView';
+  function rememberGiftCard() {
+    const current = history.state || {};
+    const detail = { view: 'detail', product: state.product, material: state.material, format: $('#product-format').value };
+    try {
+      if (current[giftHistoryKey]?.view === 'detail') {
+        history.replaceState({ ...current, [giftHistoryKey]: detail }, '');
+      } else {
+        history.replaceState({ ...current, [giftHistoryKey]: { view: 'grid' } }, '');
+        history.pushState({ ...current, [giftHistoryKey]: detail }, '');
+      }
+    } catch { /* The in-page return button still works if browser history is unavailable. */ }
+  }
+
+  function restoreGiftView(entry, focus = false) {
+    if (!phoneLayout.matches || !entry) return false;
+    if (entry.view === 'grid') {
+      showGiftGrid(true, focus);
+      return true;
+    }
+    if (entry.view !== 'detail' || !Object.hasOwn(products, entry.product)) return false;
+    const validFormat = products[entry.product].formats.includes(entry.format);
+    if (entry.product === 'garland' && validFormat) garland.setFormat(entry.format);
+    setProduct(entry.product, entry.material);
+    if (validFormat) {
+      $('#product-format').value = entry.format;
+      updateProductSpec();
+    }
+    return true;
+  }
+
   function selectedProductName() {
     return state.product === 'paper' ? TeploPricing.productName(state) : products[state.product].name;
   }
@@ -1033,12 +1066,27 @@
       if (fromGrid && button.dataset.giftFormat) garland.setFormat(format);
       setProduct(product, material);
       if (fromGrid) {
+        rememberGiftCard();
         showGridButton.focus({ preventScroll: true });
         showGridButton.scrollIntoView({ block: 'start' });
       }
     });
   }
-  showGridButton.addEventListener('click', () => showGiftGrid(true));
+  showGridButton.addEventListener('click', () => {
+    if (phoneLayout.matches && history.state?.[giftHistoryKey]?.view === 'detail') history.back();
+    else showGiftGrid(true);
+  });
+  window.addEventListener('popstate', (event) => {
+    const entry = event.state?.[giftHistoryKey];
+    if (!restoring && restoreGiftView(entry, entry?.view === 'grid') && entry.view === 'grid') {
+      // Let the browser restore its scroll position before ensuring the grid is in view.
+      requestAnimationFrame(() => {
+        if (phoneLayout.matches && previewStage.classList.contains('workshop-grid')) {
+          previewStage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+      });
+    }
+  });
   $$('.product-option').forEach((button) => button.addEventListener('click', () => setProduct(button.dataset.product, button.dataset.material)));
   $$('[data-choose-product]').forEach((link) => link.addEventListener('click', () => {
     setProduct(link.dataset.chooseProduct, link.dataset.chooseMaterial);
@@ -1053,7 +1101,11 @@
     $('#year').value = $('#year').value.replace(/\D/g, '').slice(0, 4);
     updateCaption();
   });
-  $('#product-format').addEventListener('change', updateProductSpec);
+  $('#product-format').addEventListener('change', () => {
+    updateProductSpec();
+    if (phoneLayout.matches && history.state?.[giftHistoryKey]?.view === 'detail' &&
+        !previewStage.classList.contains('workshop-grid')) rememberGiftCard();
+  });
   const guidePanel=$('#print-controls');
   const endAlignment=()=>$('#art-object').classList.remove('aligning');
   function beginAlignment(event){
@@ -1133,6 +1185,7 @@
     try { index = Number(localStorage.getItem('teplo-active-story')) || 0; } catch {}
     restoring = false; $('.builder').inert = false;
     await selectSlot(Number.isInteger(index) && index >= 0 && index < slots.length ? index : 0);
+    if (restoreGiftView(history.state?.[giftHistoryKey])) return;
     // Public product pages open the existing builder after restoring saved photos.
     const entry = new URLSearchParams(location.search);
     const requestedProduct = entry.get('product');

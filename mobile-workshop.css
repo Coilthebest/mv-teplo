@@ -40,9 +40,11 @@
     width:100%;height:auto;aspect-ratio:2 / 3;margin:0;border-radius:0
   }
   #workshop-show-grid:not([hidden]) {
-    display:block;min-height:44px;margin-top:4px;padding:4px 8px;background:none;
-    width:100%;border:1px solid #cba984;border-radius:8px;background:#fff6e7;color:#704127;font-weight:600
+    display:block; width:fit-content; min-height:44px; margin:4px 0 7px;
+    padding:7px 13px; border:1px solid #ca9d6c; border-radius:9px;
+    background:#f4dfbb; color:#60371f; font-size:.88rem; font-weight:650; cursor:pointer;
   }
+  #workshop-show-grid:not([hidden]):hover { background:#eed2a4; }
   .builder:has(#preview-stage.has-illustration) :is(.ai-privacy, #ai-panel, #upload-status:not(.error)) {display:none}
   .builder:has(.workshop-grid) #workshop-placement,
   .builder:has(.workshop-grid) #garland-picker,
@@ -59,10 +61,6 @@
 }
 
 @media (max-width:680px) {
-  #workshop-show-grid:not([hidden]) {
-    width:fit-content; min-height:44px; margin:0; padding:6px 4px;
-    border:0; background:transparent; color:#805236; font-size:.88rem; font-weight:500;
-  }
   #workshop-placement summary {
     display:flex; align-items:center; gap:9px; min-height:44px;
     list-style:none; padding:7px 10px; cursor:pointer; color:#5f3b26;
