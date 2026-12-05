@@ -11,10 +11,33 @@
   const tags = new Set(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','yclid']);
   const safeValue = /^[a-z0-9._~-]{1,100}$/i;
   const clean = new URL(url.pathname.replace(/index\.html$/, ''), site);
-  let safe = !url.hash || /^#(?:constructor|collection|feedback|questions|document|analytics-privacy)$/.test(url.hash);
+  let safe = !url.hash || /^#(?:constructor|collection|feedback|questions|document|product|analytics-privacy)$/.test(url.hash);
+  const product = url.searchParams.get('product');
+  const products = new Set(['frame','keychain','magnet','tshirt','paper','digital','garland']);
+  const formats = {
+    keychain: ['Акриловый · 40 × 56 мм'],
+    magnet: ['6 × 9 см (рекомендуем)'],
+    garland: ['5','10']
+  };
+  const direct = /^\d{6,32}$/.test(url.searchParams.get('yclid') || '') ||
+    (/^(?:yandex|yandex_direct|direct)$/i.test(url.searchParams.get('utm_source') || '') &&
+     /^(?:cpc|ppc)$/i.test(url.searchParams.get('utm_medium') || ''));
+  function allowedTag(key, value) {
+    if (!tags.has(key)) return false;
+    if (safeValue.test(value) && (key === 'yclid' || !/^\d{7,}$/.test(value))) return true;
+    if (!direct) return false;
+    if (['utm_campaign','utm_content','utm_id'].includes(key) && /^\d{1,12}$/.test(value)) return true;
+    // Direct keywords can contain Cyrillic and spaces, but never send email or phone-like values.
+    return key === 'utm_term' && /^[a-zа-яё][a-zа-яё -]{0,99}$/i.test(value);
+  }
   for (const [key, value] of url.searchParams) {
-    if (tags.has(key) && safeValue.test(value) && (key === 'yclid' || !/^\d{7,}$/.test(value))) clean.searchParams.set(key, value);
-    else if (!(key === 'promo' && value === 'ts') && !(key === 'product' && /^[a-z-]{1,32}$/.test(value))) safe = false;
+    if (allowedTag(key, value)) { clean.searchParams.set(key, value); continue; }
+    // Storefront parameters select a product only and are never passed to Metrica.
+    if (key === 'promo' && value === 'ts') continue;
+    if (key === 'product' && products.has(value)) continue;
+    if (key === 'format' && Object.hasOwn(formats, product) && formats[product].includes(value)) continue;
+    if (key === 'material' && product === 'paper' && ['matte','sticker'].includes(value)) continue;
+    safe = false;
   }
   let referer = '';
   try {
