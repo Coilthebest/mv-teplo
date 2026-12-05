@@ -12,14 +12,15 @@ const url = p => `${origin}/podarki/${p.slug}/`;
 const links = current => products.filter(p => p !== current).map(p => `<a href="/podarki/${p.slug}/">${esc(p.short)}</a>`).join('\n');
 const logo = '<svg viewBox="112 372 1030 740" role="img" aria-label="Teplo — мастерская воспоминаний"><image href="/assets/teplo-photo-garland.png" width="1254" height="1254"/></svg>';
 for (const p of products) {
-  const variants = p.product === 'garland' ? ['5','10'] : [p.format || ''];
-  const offers = variants.map(format => ({'@type':'Offer',url:url(p),name:p.product === 'garland' ? `${format} иллюстраций` : p.name,priceCurrency:'RUB',price:pricing.unitPrice({...p,format})/100,seller:{'@id':`${origin}/#organization`}}));
+  const matteCard = p.product === 'paper' && p.material === 'matte';
+  const variants = matteCard ? Object.keys(pricing.matteCardFormats) : p.product === 'garland' ? ['5','10'] : [p.format || ''];
+  const offers = variants.map(format => ({'@type':'Offer',url:url(p),name:p.product === 'garland' ? `${format} иллюстраций` : matteCard ? p.name+' · '+format : p.name,priceCurrency:'RUB',price:pricing.unitPrice({...p,format})/100,seller:{'@id':`${origin}/#organization`}}));
   const schema = {'@context':'https://schema.org','@graph':[
     {'@type':'Organization','@id':`${origin}/#organization`,name:'Teplo',url:`${origin}/`},
     {'@type':'Product','@id':`${url(p)}#product`,name:p.name,description:p.description,image:[`${origin}/assets/${p.image}`],brand:{'@type':'Brand',name:'Teplo'},offers},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Teplo',item:`${origin}/`},{'@type':'ListItem',position:2,name:p.short,item:url(p)}]}
   ]};
-  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит 6 × 9 см' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
+  const priceHtml = offers.map((o,i) => `<p class="price">${esc(pricing.money(o.price*100))}<small>${matteCard ? esc(variants[i]) : p.product === 'garland' ? `${variants[i]} иллюстраций` : p.product === 'magnet' ? 'за магнит 6 × 9 см' : p.product === 'digital' ? 'за отдельную HD-версию' : 'за штуку'}</small></p>`).join('');
   const params = new URLSearchParams({product:p.product});
   if (p.material) params.set('material',p.material);
   if (p.format) params.set('format',p.format);

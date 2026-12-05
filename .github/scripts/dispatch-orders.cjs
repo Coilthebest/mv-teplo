@@ -10,7 +10,7 @@ const finalOther=['CANCELLED','RETURN_RETURNED','SORTING_CENTER_RETURN_RETURNED'
 const sent=['SORTING_CENTER_AT_START','SORTING_CENTER_PREPARED','SORTING_CENTER_TRANSMITTED','DELIVERY_AT_START','DELIVERY_TRANSPORTATION'];
 const products={
   'Фото в рамке':'frame','Магнит акриловый (Premium)':'magnet','Брелок':'keychain',
-  'Наклейка':'sticker','Матовое фото без рамки':'paper','Арт-гирлянда воспоминаний':'garland',
+  'Наклейка':'sticker','Матовое фото без рамки':'paper','Матовая карточка':'paper','Арт-гирлянда воспоминаний':'garland',
   'Футболка':'tshirt','Электронная версия в HD-качестве':'digital'
 };
 function journal(action,state) {

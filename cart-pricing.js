@@ -2,6 +2,10 @@
 (function (root) {
   'use strict';
   const prices = Object.freeze({ frame: 76000, paper: 35000, mattePaper: 38000, keychain: 65000, tshirt: 287000, digital: 49900 });
+  const matteCardFormats = Object.freeze({
+    '10 × 15 см': prices.mattePaper,
+    '10 × 15 см (формат открытки)': 58000,
+  });
   const magnets = Object.freeze({
     '3 × 3 см': 57000, '5 × 5 см': 57000, '5 × 7 см': 57000, '5 × 9 см': 57000,
     '7 × 10 см': 65000, '8 × 8 см': 57000, '10 × 10 см': 57000,
@@ -23,12 +27,14 @@
   const quantity = value => Math.max(1, Math.min(99, Math.trunc(Number(value)) || 1));
   const money = value => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(value / 100);
   function unitPrice(item) {
-    if (item.product === 'paper' && item.material === 'matte') return prices.mattePaper;
+    if (item.product === 'paper' && item.material === 'matte') {
+      return Object.hasOwn(matteCardFormats, item.format) ? matteCardFormats[item.format] : prices.mattePaper;
+    }
     if (item.product === 'garland') return Object.hasOwn(garlands, item.format) ? garlands[item.format] : 0;
     return item.product === 'magnet' ? magnets[item.format] ?? magnets['6 × 9 см (рекомендуем)'] : prices[item.product] ?? 0;
   }
   function productName(item) {
-    if (item.product === 'paper' && item.material === 'matte') return 'Матовое фото без рамки';
+    if (item.product === 'paper' && item.material === 'matte') return 'Матовая карточка';
     return names[item.product] || 'Изделие';
   }
   function calculate(items, pack = 'ordinary', promo = null) {
@@ -73,7 +79,7 @@
     const missing = physicalCount && !types.has('garland') ? Math.max(0, 3 - physicalCount) : 0;
     return { rows, physicalCount, digitalCount: rows.length - physical.length, giftCount: artworkKeys.size, promotions, subtotal, discount, packagingCost, total, missing, canOrder: rows.length > 0 && missing === 0 };
   }
-  const api = Object.freeze({ prices, magnets, garlands, packaging, giftPapers, packagingLabel, names, quantity, money, unitPrice, productName, calculate });
+  const api = Object.freeze({ prices, matteCardFormats, magnets, garlands, packaging, giftPapers, packagingLabel, names, quantity, money, unitPrice, productName, calculate });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.TeploPricing = api;
 })(typeof window === 'undefined' ? globalThis : window);

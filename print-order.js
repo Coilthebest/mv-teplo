@@ -53,7 +53,7 @@
     paper:'paper', garland:'garland', digital:'hd',
   };
   const productName = item => item.product === 'paper'
-    ? item.material === 'sticker' ? 'Наклейка' : 'Матовое фото'
+    ? item.material === 'sticker' ? 'Наклейка' : 'Матовая карточка'
     : names[item.product] || 'Макет';
   const colorFor = item => teploShirtColors[item.shirtColor] || teploShirtColors.white;
 

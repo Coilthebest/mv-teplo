@@ -220,7 +220,7 @@
     }
     if (entry.view !== 'detail' || !Object.hasOwn(products, entry.product)) return false;
     leaveCartEditForBrowsing();
-    const validFormat = products[entry.product].formats.includes(entry.format);
+    const validFormat = productFormats(entry.product, entry.material).includes(entry.format);
     if (entry.product === 'garland' && validFormat) garland.setFormat(entry.format);
     setProduct(entry.product, entry.material);
     if (validFormat) {
@@ -228,6 +228,10 @@
       updateProductSpec();
     }
     return true;
+  }
+
+  function productFormats(key, material) {
+    return key === 'paper' && material === 'matte' ? Object.keys(TeploPricing.matteCardFormats) : products[key].formats;
   }
 
   function selectedProductName() {
@@ -250,11 +254,11 @@
     $('#art-object').classList.remove('aligning');
     $('.format-label').textContent = key === 'tshirt' ? 'Размер футболки' : key === 'garland' ? 'Размер гирлянды' : 'Формат';
     updateTshirtControls();
-    const formats = products[key].formats;
+    const formats = productFormats(key, state.material);
     $('#product-format').replaceChildren(...formats.map((text) => {
       const option = document.createElement('option');
       option.value = text;
-      option.textContent = key === 'magnet' || key === 'garland' ? `${key === 'garland' ? text + ' иллюстраций' : text} — ${TeploPricing.money(TeploPricing.unitPrice({ product: key, format: text }))}` : text;
+      option.textContent = key === 'magnet' || key === 'garland' || (key === 'paper' && state.material === 'matte') ? `${key === 'garland' ? text + ' иллюстраций' : text} — ${TeploPricing.money(TeploPricing.unitPrice({ product: key, material: state.material, format: text }))}` : text;
       return option;
     }));
     $('#product-format').value = key === 'tshirt' ? state.shirtSize : key === 'garland' ? garland.format : products[key].defaultFormat || formats[0];
@@ -1069,7 +1073,7 @@
     const view = button.dataset.giftView;
     const product = ['sticker','paper'].includes(view) ? 'paper' : view;
     const material = view === 'paper' ? 'matte' : 'sticker';
-    const format = button.dataset.giftFormat || products[product].defaultFormat || products[product].formats[0];
+    const format = button.dataset.giftFormat || products[product].defaultFormat || productFormats(product, material)[0];
     const price = document.createElement('small');
     price.className = 'gift-card-price mobile-gift-only';
     price.textContent = TeploPricing.money(TeploPricing.unitPrice({product,material,format}));
@@ -1208,7 +1212,7 @@
       const material = entry.get('material') === 'matte' ? 'matte' : 'sticker';
       setProduct(requestedProduct, material);
       const format = entry.get('format');
-      if (products[requestedProduct].formats.includes(format)) {
+      if (productFormats(requestedProduct, material).includes(format)) {
         $('#product-format').value = format;
         updateProductSpec();
       }
