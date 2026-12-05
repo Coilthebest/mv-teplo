@@ -24,8 +24,8 @@
     caption: $('#caption').closest('.control-group'),
     product: $('#product-format').closest('.control-group')
   };
-  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '.preview-bottom', '#gift-settings',
-    '#garland-picker', '#workshop-placement', '.workshop-tools', '.preview-actions',
+  const mobileParts = ['.preview-top', '#workshop-show-grid', '#preview-stage', '#workshop-placement', '.workshop-tools',
+    '.preview-bottom', '#gift-settings', '#garland-picker', '.preview-actions',
     '#cart-add-error', '#cancel-cart-edit', '.stories'].map($);
   // Keep the live controls (and their listeners) when rotating a phone or resizing.
   const homes = new Map();
