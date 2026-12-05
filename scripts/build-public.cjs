@@ -5,10 +5,24 @@ const path=require('node:path');
 const {renderSnapshot}=require('./feedback-snapshot.cjs');
 const root=path.resolve(__dirname,'..'),output=path.join(root,'_site');
 const site='https://mv-teplo.ru';
-const analyticsTags='  <link rel="stylesheet" href="/analytics.css?v=1">\n  <script src="/analytics.js?v=3" defer></script>\n';
-function withAnalytics(html) {
+const statsConfigPath=path.join(root,'aggregate-stats','publish.json');
+let statsTag='';
+function enableStats(config) {
+  if(!config || !Object.keys(config).length) return;
+  if(!/^https:\/\/functions\.yandexcloud\.net\/[a-z0-9]{20}$/.test(config.endpoint||'') ||
+    !Array.isArray(config.creators) || config.creators.length>40 ||
+    config.creators.some(x=>typeof x!=='string'||!/^[a-z][a-z0-9_]{0,23}$/.test(x)))
+    throw Error('Invalid public aggregate statistics config');
+  statsTag=`  <script src="/aggregate-stats.js?v=1" data-endpoint="${config.endpoint}" data-creators="${config.creators.join(',')}" defer></script>\n`;
+}
+const analyticsTags='  <link rel="stylesheet" href="/analytics.css?v=1">\n  <script src="/analytics.js?v=4" defer></script>\n';
+function withAnalytics(html, aggregate = true) {
   if(!/<\/head>/i.test(html)) throw Error('Analytics requires a page head');
-  return html.replace(/<\/head>/i,analyticsTags+'</head>');
+  const appScript=/<script\b[^>]*\bsrc="\/?app\.js\?[^"]+"[^>]*>/i;
+  const stats=aggregate?statsTag:'';
+  if(stats && appScript.test(html))
+    return html.replace(appScript,m=>stats+m).replace(/<\/head>/i,analyticsTags+'</head>');
+  return html.replace(/<\/head>/i,analyticsTags+stats+'</head>');
 }
 const endpoint='https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=feedback';
 async function publicFeedback() {
@@ -24,6 +38,8 @@ async function publicFeedback() {
   throw failure;
 }
 async function main() {
+  const statsConfig=await fs.readFile(statsConfigPath,'utf8').catch(e=>{if(e.code==='ENOENT')return '{}';throw e;});
+  enableStats(JSON.parse(statsConfig));
   const source=await fs.readFile(path.join(root,'index.html'),'utf8');
   const rendered=renderSnapshot(source,await publicFeedback());
   await fs.rm(output,{recursive:true,force:true});await fs.mkdir(output,{recursive:true});
@@ -37,7 +53,7 @@ async function main() {
   }
   for(const page of pages){
     const file=path.join(output,page);
-    await fs.writeFile(file,withAnalytics(await fs.readFile(file,'utf8')));
+    await fs.writeFile(file,withAnalytics(await fs.readFile(file,'utf8'),page!=='privacy.html'));
   }
   const publishedIndex=withAnalytics(rendered.html);
   await fs.writeFile(path.join(output,'index.html'),publishedIndex);

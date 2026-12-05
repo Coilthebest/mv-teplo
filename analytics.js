@@ -70,7 +70,9 @@
   }
   const events = new Set(['illustration_ready','add_to_cart']);
   window.TeploAnalytics = Object.freeze({event(name) {
-    if (started && choice === 'yes' && events.has(name)) ym('reachGoal', name);
+    if (!events.has(name)) return;
+    window.TeploCounters?.count(name);
+    if (started && choice === 'yes') ym('reachGoal', name);
   }});
   const el = (name, value, className) => {
     const node = document.createElement(name);
