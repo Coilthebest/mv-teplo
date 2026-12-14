@@ -1,0 +1,54 @@
+name: Deliver one Teplo Studio invite
+on:
+  push:
+    branches: ['ops/teplo-souz-invite-20261214']
+    paths: ['.github/workflows/teplo-studio-invite-once.yml']
+permissions: {}
+concurrency:
+  group: teplo-owner-invite-20261214
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.repository == 'Coilthebest/mv-teplo' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify configured private bot chat and send
+        env:
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node <<'NODE'
+          const {createHmac}=require('node:crypto');
+          const bot=(process.env.BOT||'').trim();
+          const chat=(process.env.CHAT||'').trim();
+          const deadline=Date.parse('2026-12-14T12:55:00Z');
+          async function call(method,data){
+            const r=await fetch('https://api.telegram.org/bot'+bot+'/'+method,{
+              method:'POST',headers:{'content-type':'application/json'},
+              body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(10000)
+            });
+            const j=await r.json();
+            if(!r.ok||!j.ok)throw Error(method+' failed, HTTP '+r.status);
+            return j.result;
+          }
+          async function main(){
+            if(Date.now()>deadline)throw Error('delivery window closed');
+            if(!/^\d+:[A-Za-z0-9_-]+$/.test(bot)||!/^\d+$/.test(chat))throw Error('no configured private bot chat');
+            const me=await call('getMe',{});
+            if(me.username?.toLowerCase()!=='mv_teplo_bot')throw Error('unexpected bot');
+            const owner=await call('getChat',{chat_id:chat});
+            if(owner.type!=='private'||String(owner.id)!==chat)throw Error('destination is not the configured private chat');
+            const expiry=Date.now()+60*60*1000;
+            const pass=expiry+'.'+createHmac('sha256',bot).update('teplo-nano-studio-v1:'+expiry).digest('base64url');
+            const probe=await fetch('https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=owner-souz',{
+              method:'POST',headers:{'content-type':'application/json',origin:'https://mv-teplo.ru'},body:JSON.stringify({action:'check',pass}),signal:AbortSignal.timeout(15000),redirect:'error'
+            });
+            const check=await probe.json();
+            if(!probe.ok||!check.ready||check.model!=='gpt-image-2.6-flare')throw Error('studio did not accept the invite, HTTP '+probe.status);
+            const sent=await call('sendMessage',{chat_id:chat,text:'Тепло: закрытая проверка СОЮЗа. Ссылка действует 1 час. Для теста подойдёт JPG или PNG без личных данных.',protect_content:true,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть проверку СОЮЗа',url:'https://mv-teplo.ru/souz-studio.html#'+pass}]]}});
+            if(String(sent.chat?.id)!==chat||sent.chat?.type!=='private'||!Number.isInteger(sent.message_id))throw Error('unexpected Telegram receipt');
+            console.log('Telegram confirmed delivery to configured private owner chat.');
+          }
+          main().catch(e=>{ const msg=/^(delivery window|no configured|unexpected|destination is|studio did|(?:getMe|getChat|sendMessage) failed)/.test(e.message)?e.message:'transport or response failure'; console.error(msg);process.exitCode=1; });
+          NODE
