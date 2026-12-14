@@ -44,7 +44,7 @@
     return {version:2,id:crypto.randomUUID(),photo:sourcePhoto(image)};
   }
   async function advanceJob(job, last) {
-    const action = last.needsStart ? 'start' : last.needsSource ? 'fallback' : 'poll';
+    const action = last.needsStart ? 'start' : (last.needsSource || last.requestBackup) ? 'fallback' : 'poll';
     const data = {action,job:job.id};
     if (action === 'start' && job.manual) { data.manual = true; if (job.parent) data.parent = job.parent; }
     if (action !== 'poll') data.image = job.photo;

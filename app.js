@@ -567,6 +567,8 @@
     state.job = next ? {version:2,id:next.id,photo:previous.photo,manual:true,parent:previous.id} : null;
     await runGeneration();
   }
+  let wakeGenerationPoll;
+  let requestedGenerationBackup = false;
   async function runGeneration() {
     if (!state.upload || state.generating) return;
     const time = $('#drawing-time');
@@ -578,6 +580,7 @@
     $('#drawing-title').textContent = 'Рисуем вашу иллюстрацию';
     time.textContent = 'Обычно это занимает 1–2 минуты.';
     if (drawingOpen.hidden && !drawingDialog.open) drawingDialog.showModal();
+    requestedGenerationBackup = false;
     state.generating = true; $('#ai-panel').setAttribute('aria-busy', 'true'); $('#ai-retry').hidden = true;
     $('#photo-input').disabled = true; $('#reset-button').disabled = true; updatePreviewMode(); updatePurchase();
     let completed = false;
@@ -605,7 +608,19 @@
         if (!state.job) throw new Error('Не получен номер обработки. Новую автоматически не запускаем.');
         if (Date.now() > deadline) { const error = new Error('Обработка занимает дольше обычного. Можно продолжить ожидание этой же иллюстрации.'); error.network = true; throw error; }
         const remaining = Math.max(0,deadline - Date.now());
-        await new Promise(resolve => setTimeout(resolve, Math.min(remaining,Math.max(1, Number(response.retryAfter) || 5) * 1000)));
+        if (response.backupAvailable) {
+          drawingDialog.dataset.result = 'backup';
+          drawingAction.textContent = 'Использовать запасной сервер';
+          drawingAction.hidden = false;
+          $('#ai-retry').textContent = drawingAction.textContent;
+          $('#ai-retry').hidden = false;
+        }
+        await new Promise(resolve => {
+          const timer = setTimeout(finishWait, Math.min(remaining,Math.max(1, Number(response.retryAfter) || 5) * 1000));
+          function finishWait() { clearTimeout(timer); wakeGenerationPoll = undefined; resolve(); }
+          wakeGenerationPoll = finishWait;
+          if (requestedGenerationBackup) finishWait();
+        });
         if (Date.now() >= deadline) {
           const error = new Error('Рисунок ещё обрабатывается. Вы можете проверить его позже.');
           error.keepJob = true;
@@ -613,7 +628,9 @@
         }
         if (version !== uploadVersion) return;
         try {
-          response = routed ? await AI.advanceJob(state.job,response) : await AI.poll(state.job);
+          const requestBackup = requestedGenerationBackup;
+          requestedGenerationBackup = false;
+          response = routed ? await AI.advanceJob(state.job,{...response,requestBackup}) : await AI.poll(state.job);
           pollFailures = 0;
         } catch (error) {
           if (error.network || error.code === 'gateway_timeout') error.keepJob = true;
@@ -1176,7 +1193,17 @@
     updateProductSpec();
   }));
   $('#photo-input').addEventListener('change', event => addPhoto(event.target.files[0], pendingPhotoSlot));
-  $('#ai-retry').addEventListener('click', retryGeneration);
+  function useGenerationBackup() {
+    if (!state.generating || drawingDialog.dataset.result !== 'backup') return false;
+    requestedGenerationBackup = true;
+    drawingDialog.dataset.result = '';
+    drawingAction.hidden = true;
+    $('#ai-retry').hidden = true;
+    $('#drawing-time').textContent = 'Ждём первую готовую иллюстрацию.';
+    wakeGenerationPoll?.();
+    return true;
+  }
+  $('#ai-retry').addEventListener('click', () => { if (!useGenerationBackup()) retryGeneration(); });
   drawingOpen.addEventListener('click', () => {
     if (!drawingDialog.open) drawingDialog.showModal();
   });
@@ -1190,6 +1217,7 @@
     drawingOpen.focus({preventScroll:true});
   });
   drawingAction.addEventListener('click', () => {
+    if (useGenerationBackup()) return;
     drawingDialog.close();
     drawingOpen.hidden = true;
     if (drawingDialog.dataset.result === 'ready') {
