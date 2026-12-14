@@ -103,7 +103,23 @@
   }
   // Retain the original canvas bounds so the title and drawing share the same coordinates.
   const inkCache = new WeakMap();
-  function printInk(image) {
+  // Measure solid paint once, after removing the paper. Ignore faint preview
+  // marks, isolated flecks and paper grain when reserving room for a caption.
+  function paintedBottom({ data, width, height }) {
+    const minPixels = Math.max(2, Math.ceil(width * 0.01));
+    let previous = false;
+    for (let y = height - 1; y >= Math.floor(height * 0.75); y--) {
+      let count = 0;
+      for (let i = (y * width) * 4 + 3, end = i + width * 4; i < end; i += 4) {
+        if (data[i] === 255 && ++count === minPixels) break;
+      }
+      const painted = count >= minPixels;
+      if (painted && previous) return y + 2;
+      previous = painted;
+    }
+    return 0;
+  }
+  function inkDetails(image) {
     if (inkCache.has(image)) return inkCache.get(image);
     const layer = document.createElement('canvas');
     layer.width = image.naturalWidth || image.width;
@@ -130,17 +146,29 @@
       data[i + 3] *= alpha;
     }
     g.putImageData(pixels, 0, 0);
-    inkCache.set(image, layer);
-    return layer;
+    const details = { layer, bottom: paintedBottom(pixels) };
+    inkCache.set(image, details);
+    return details;
+  }
+  function printInk(image) {
+    return inkDetails(image).layer;
   }
   let posterCanvas;
   function compose(image, title, year, yearLines = true) {
     if (!posterCanvas) {posterCanvas=document.createElement('canvas');posterCanvas.width=1200;posterCanvas.height=1600;}
     const poster=posterCanvas;
     const ctx = poster.getContext('2d'); ctx.clearRect(0, 0, 1200, 1600);
-    const ink = printInk(image);
+    title = String(title || '').trim().toLocaleUpperCase('ru-RU'); year = String(year || '').trim();
+    const { layer: ink, bottom } = inkDetails(image);
     const scale = Math.min(1200 / ink.width, 1600 / ink.height);
-    ctx.drawImage(ink, (1200 - ink.width * scale)/2, (1600 - ink.height * scale)/2, ink.width * scale, ink.height * scale);
+    const top = (1600 - ink.height * scale) / 2;
+    // Keep both text baselines fixed. Allow paint up to 77.5% of the page,
+    // leaving about 5% clear above the letters. Shrink around the upper margin.
+    const limit = 1240, anchor = 240;
+    const edge = top + bottom * scale;
+    const fit = (title || year) && edge > limit ? (limit - anchor) / (edge - anchor) : 1;
+    const w = ink.width * scale * fit, h = ink.height * scale * fit;
+    ctx.drawImage(ink, (1200 - w) / 2, top * fit + anchor * (1 - fit), w, h);
     function line(text, y, size, spacing) {
       const letters = Array.from(text); let total;
       do { ctx.font = `${size}px Georgia, serif`; total = letters.reduce((sum, letter) => sum + ctx.measureText(letter).width, 0) + Math.max(0, letters.length - 1) * spacing; if (total <= 900) break; size--; spacing = Math.max(2, spacing - .1); } while (size > 16);
@@ -148,7 +176,6 @@
       for (const letter of letters) { ctx.fillText(letter, x, y); x += ctx.measureText(letter).width + spacing; }
       return total;
     }
-    title = String(title || '').trim().toLocaleUpperCase('ru-RU'); year = String(year || '').trim();
     if (title) line(title, 1360, 47, 12);
     if (year) {
       const y = title ? 1422 : 1360;
