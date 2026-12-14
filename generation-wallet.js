@@ -2,6 +2,19 @@
 (() => {
   const endpoint='https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=';
   const savedKey='teplo-generation-packs-v1',pendingKey='teplo-generation-purchase-v1';
+  const cartKey = 'teplo-cart-credits-v1';
+  let saleEnabled = false, selected = false;
+  function selectPack(value) {
+    selected = value;
+    try {
+      if (value) sessionStorage.setItem(cartKey, '1');
+      else sessionStorage.removeItem(cartKey);
+    } catch {} // Keep the selection in memory if browser storage is unavailable.
+  }
+  function restoreSelection() {
+    try { selected = sessionStorage.getItem(cartKey) === '1'; } catch {}
+    document.dispatchEvent(new Event('teplo:credits-changed'));
+  }
   const valid=id=>typeof id==='string'&&/^[a-f0-9]{48}$/.test(id);
   function packs() {try{return JSON.parse(localStorage.getItem(savedKey)||'[]').filter(valid);}catch{return [];}}
   async function request(route,data) {
@@ -13,7 +26,7 @@
   }
   async function proof() {
     let check;
-    try {check=await request('generation-check');} catch(e){if(e.status===404)return {};throw e;}
+    try {check=await checkGeneration();} catch(e){if(e.status===404)return {};throw e;}
     const {ticket}=check;
     const enc=new TextEncoder();
     for(let counter=0;counter<1000000;counter+=32) {
@@ -23,7 +36,11 @@
     }
     throw Error('Повторите проверку перед генерацией.');
   }
-  window.TeploGeneration={proof};
+  window.TeploGeneration = {
+    proof, openCreditCart,
+    get saleEnabled() { return saleEnabled; },
+    get inCart() { return saleEnabled && selected; }
+  };
   const $=s=>document.querySelector(s),message=$('#credit-result');
   if(message) {
     const retry=$('#credit-retry'),pack=location.hash.slice(1);
@@ -33,6 +50,7 @@
         const {status}=await request('credit-status',{pack});
         if(status==='paid'){
           localStorage.setItem(savedKey,JSON.stringify([...new Set([...packs(),pack])]));
+          if (localStorage.getItem(pendingKey) === pack) selectPack(false);
           message.textContent='Оплата подтверждена. Пакет из 10 генераций привязан к этому браузеру. Сохраните эту страницу, чтобы восстановить доступ.';
         } else if(status==='canceled'){message.textContent='Платёж отменён. Можно вернуться в мастерскую.';}
         else {message.textContent='Касса ещё подтверждает оплату.';retry.hidden=false;return;}
@@ -43,17 +61,54 @@
   }
   const buy=$('#buy-credits'),note=$('#credit-note'),offer=$('#generation-offer');
   if(!buy||!offer)return;
-  request('generation-check').then(({sale})=>{
-    offer.hidden=false;
-    if(!sale){offer.textContent='3 бесплатные генерации в день. Лимит обновляется в 00:00 по Москве.';return;}
-    $('#credit-box').hidden=false;
-  }).catch(()=>{});
-  $('#open-credit-cart').onclick=()=>{window.TeploCart.open();requestAnimationFrame(()=>$('#buy-credits').focus());};
-  buy.onclick=async()=>{buy.disabled=true;try{
-    let pack=localStorage.getItem(pendingKey);
-    if(!valid(pack)) {pack=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem(pendingKey,pack);}
-    const {url}=await request('credit-create',{pack});
-    if(new URL(url).protocol!=='https:')throw Error('Касса не вернула ссылку на оплату.');
-    location.assign(url);
-  }catch(e){note.textContent=e.message;}finally{buy.disabled=false;}};
+  const link = $('#open-credit-cart'), remove = $('#remove-credits');
+  async function checkGeneration() {
+    const check = await request('generation-check');
+    const changed = saleEnabled !== !!check.sale;
+    saleEnabled = !!check.sale;
+    offer.hidden = false;
+    link.hidden = !saleEnabled;
+    $('#generation-reset').hidden = saleEnabled;
+    if (changed) restoreSelection();
+    return check;
+  }
+  async function openCreditCart() {
+    if (!saleEnabled) return;
+    selectPack(true);
+    await window.TeploCart.open();
+    $('#cart-dialog').scrollTop = 0;
+    $('#credit-title').focus({preventScroll:true});
+  }
+  function removePack() {
+    selectPack(false);
+    note.textContent = '';
+    document.dispatchEvent(new Event('teplo:credits-changed'));
+  }
+  checkGeneration().catch(() => {});
+  window.addEventListener('pageshow', event => { if (event.persisted) restoreSelection(); });
+  document.addEventListener('teplo:cart-cleared', removePack);
+  link.onclick = $('#add-credits').onclick = openCreditCart;
+  remove.onclick = () => {
+    removePack();
+    window.TeploCart.ready.then(() => $('#add-credits').focus({preventScroll:true}));
+  };
+  buy.onclick = async () => {
+    if (!saleEnabled || !selected || buy.disabled) return;
+    buy.disabled = remove.disabled = true;
+    note.textContent = '';
+    try {
+      let pack = localStorage.getItem(pendingKey);
+      if (!valid(pack)) {
+        pack = Array.from(crypto.getRandomValues(new Uint8Array(24)), v => v.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(pendingKey, pack);
+      }
+      const {url} = await request('credit-create', {pack});
+      if (new URL(url).protocol !== 'https:') throw Error('Касса не вернула ссылку на оплату.');
+      location.assign(url);
+    } catch (e) {
+      note.textContent = e.message;
+    } finally {
+      buy.disabled = remove.disabled = false;
+    }
+  };
 })();

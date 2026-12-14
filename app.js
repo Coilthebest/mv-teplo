@@ -73,6 +73,7 @@
   const drawingDialog = $('#drawing-dialog');
   const drawingOpen = $('#drawing-open');
   const drawingAction = $('#drawing-action');
+  const drawingBuy = $('#drawing-buy-credits');
   const drawingDismiss = $('#drawing-dismiss');
   function layout(value={}) {
     const bound=(v,min,max,initial)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):initial;
@@ -548,12 +549,14 @@
     button.textContent = label;
     button.hidden = false;
   }
-  function finishDrawingStatus(ready) {
+  function finishDrawingStatus(ready, dailyLimit = false) {
+    const offerCredits = dailyLimit && window.TeploGeneration?.saleEnabled;
     drawingDialog.dataset.result = ready ? 'ready' : 'retry';
-    $('#drawing-title').textContent = ready ? 'Иллюстрация готова' : 'Статус иллюстрации';
+    $('#drawing-title').textContent = dailyLimit ? 'Лимит на сегодня' : ready ? 'Иллюстрация готова' : 'Статус иллюстрации';
     $('#drawing-time').textContent = $('#ai-status').textContent;
     drawingAction.textContent = ready ? 'Посмотреть иллюстрацию' : $('#ai-retry').textContent;
-    drawingAction.hidden = false;
+    drawingBuy.hidden = !offerCredits;
+    drawingAction.hidden = !!offerCredits;
     drawingDismiss.textContent = 'Закрыть';
     drawingOpen.textContent = ready ? 'Иллюстрация готова' : 'Статус иллюстрации';
     drawingOpen.hidden = false;
@@ -574,6 +577,7 @@
     const time = $('#drawing-time');
     drawingDialog.dataset.result = '';
     drawingAction.hidden = true;
+    drawingBuy.hidden = true;
     drawingDismiss.textContent = 'Свернуть';
     drawingOpen.textContent = 'Статус иллюстрации';
     drawingOpen.hidden = !state.job?.minimized;
@@ -583,7 +587,7 @@
     requestedGenerationBackup = false;
     state.generating = true; $('#ai-panel').setAttribute('aria-busy', 'true'); $('#ai-retry').hidden = true;
     $('#photo-input').disabled = true; $('#reset-button').disabled = true; updatePreviewMode(); updatePurchase();
-    let completed = false;
+    let completed = false, dailyLimit = false;
     const version = uploadVersion;
     aiStatus('Рисуем вашу иллюстрацию. Обычно это занимает 1–2 минуты.');
     const waitNotice = setTimeout(() => {
@@ -654,6 +658,8 @@
       completed = true;
       window.TeploAnalytics?.event('illustration_ready');
     } catch (error) {
+      // The API also uses 429 for concurrent requests. Only offer a pack for the daily limit.
+      dailyLimit = /бесплатные генерации/i.test(error.message) && /00:00/.test(error.message);
       if (!error.network && !error.keepJob && error.code !== 'image_no_output') state.job = null;
       await persistDraft();
       aiStatus(error.message + (error.requestId ? ` Код обращения: ${error.requestId}` : ''), true);
@@ -665,7 +671,7 @@
       if (version !== uploadVersion) {
         drawingDialog.close();
       } else if (!completed || !drawingOpen.hidden) {
-        finishDrawingStatus(completed);
+        finishDrawingStatus(completed, dailyLimit);
         if (completed && phoneLayout.matches) showGiftGrid(true, false);
       } else {
         drawingDialog.close();
@@ -1215,6 +1221,11 @@
     }
     drawingDialog.close();
     drawingOpen.focus({preventScroll:true});
+  });
+  drawingBuy.addEventListener('click', () => {
+    drawingDialog.close();
+    drawingOpen.hidden = true;
+    window.TeploGeneration.openCreditCart();
   });
   drawingAction.addEventListener('click', () => {
     if (useGenerationBackup()) return;

@@ -103,6 +103,7 @@
 #drawing-dialog p{font-size:15px;margin:12px 0 0;color:#755a45}
 .drawing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .drawing-actions .button{min-height:44px;padding:9px 16px}
+#drawing-buy-credits,#drawing-buy-credits:not([hidden]) ~ #drawing-dismiss{width:100%;padding-inline:8px;white-space:normal;line-height:1.35}
 #drawing-dialog[data-result="ready"] .drawing-animation,#drawing-dialog[data-result="retry"] .drawing-animation{display:none}
 #drawing-open{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px;border:1px solid #c6a37e;border-radius:22px;background:#fff9ed;color:#623b24;box-shadow:0 3px 14px #47271322;font-size:14px}
 #drawing-open::before{content:"";width:8px;height:8px;border-radius:50%;background:#a8703d}

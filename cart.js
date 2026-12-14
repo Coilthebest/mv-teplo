@@ -67,14 +67,24 @@
     const focus = document.activeElement;
     const action = focus?.dataset.cartAction, focusedId = focus?.dataset.id;
     for (const [id, cached] of previewUrls) if (!items.some(item => item.id === id)) { URL.revokeObjectURL(cached.url); previewUrls.delete(id); }
-    const count = c.rows.reduce((sum, row) => sum + row.qty, 0);
+    // Credit packs have a separate payment and never enter gift pricing or shipping.
+    const giftQty = c.rows.reduce((sum, row) => sum + row.qty, 0);
+    const credits = !!window.TeploGeneration?.inCart;
+    const count = giftQty + Number(credits);
+    $('#credit-box').hidden = !credits;
+    $('#add-credits').hidden = credits || !window.TeploGeneration?.saleEnabled;
+    $('#credit-separate').hidden = !giftQty;
+    $('.cart-grand-total dt').textContent = credits ? 'Итого за подарки' : 'Итого';
     document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = count; });
     $('#cart-title-count').textContent = count;
     document.querySelectorAll('[data-open-cart]').forEach(el => el.setAttribute('aria-label', `Корзина, товаров: ${count}`));
     $('#cart-empty').hidden = !!count;
-    $('#cart-filled').hidden = !count;
+    $('#cart-filled').hidden = !giftQty;
     $('#cart-floating').hidden = !count;
+    $('#cart-floating-total').hidden = !giftQty;
     $('#cart-floating-total').textContent = P.money(c.total);
+    $('#cart-floating-credits').hidden = !credits;
+    $('#cart-floating-credits').textContent = (giftQty ? ' + ' : '') + P.money(5000);
     $('#cart-items').innerHTML = c.rows.map(itemMarkup).join('');
     const hasGarland = c.rows.some(row => row.product === 'garland');
     $('#cart-minimum').textContent = hasGarland ? 'Арт-гирлянду можно заказать отдельно' : !c.physicalCount ? 'Электронный заказ — без минимума' : c.missing ? `Ещё ${c.missing} ${c.missing === 1 ? 'вещь' : 'вещи'} до минимального заказа` : `${c.physicalCount} ${thingWord(c.physicalCount)} · минимум собран`;
@@ -101,7 +111,7 @@
       (replacement || $('#close-cart')).focus({ preventScroll: true });
     }
   }
-  function open() { ready.then(() => { render(); if (!dialog.open) dialog.showModal(); }); }
+  function open() { return ready.then(() => { render(); if (!dialog.open) dialog.showModal(); }); }
   function continueShopping() { dialog.close(); document.querySelector('#constructor').scrollIntoView({ behavior: 'smooth' }); document.dispatchEvent(new Event('teplo:next-story')); }
   function validItem(item) {
     if (!P.unitPrice(item) || !(item.preview instanceof Blob)) return false;
@@ -174,6 +184,7 @@
     render();
   })();
   window.TeploCart = Object.freeze({ ready, add, open, spec, printSpec });
+  document.addEventListener('teplo:credits-changed', () => ready.then(render));
   const input = $('#cart-promo'), feedback = $('#promo-status');
   let timer, revision = 0;
   const promoFromLink = () => new URLSearchParams(location.search).get('promo') === 'ts' ? 'Царицыно' : '';

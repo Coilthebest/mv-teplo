@@ -12,3 +12,16 @@
 .order-meta {color:#795f46;font-size:.9rem}.order-update {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
 .order-update select {width:auto}.credit-box {margin:12px clamp(14px,3vw,32px)}.credit-box p {margin:4px 0 10px}.order-page [role=status]:empty,.credit-box [role=status]:empty {display:none}
 @media(max-width:540px){.order-form {grid-template-columns:1fr}}
+#add-credits {margin:8px clamp(14px,3vw,32px);min-height:44px;text-align:left}
+.credit-box {display:grid;grid-template-columns:1fr auto auto;gap:8px 18px;align-items:center;color:#5e3925;background:#fff7e9}
+#credit-title {font:normal 25px/1.2 var(--serif,Georgia)}
+.credit-box p {margin:3px 0 0}
+#credit-separate {display:block;margin-top:5px;color:#755a45}
+#buy-credits {font-weight:600}
+#remove-credits {color:#75513a;background:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:5px}
+#credit-note {grid-column:1/-1;color:#8f3828;overflow-wrap:anywhere}
+@media(max-width:540px){
+  .credit-box {grid-template-columns:1fr auto;gap:12px 8px}
+  #buy-credits {grid-column:1/-1;grid-row:2}
+  #remove-credits {grid-column:2;grid-row:1;align-self:start;font-size:14px}
+}

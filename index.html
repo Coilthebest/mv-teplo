@@ -40,8 +40,8 @@
   <script src="checkout.js?v=pickup-share1" defer></script>
   <script src="payment.js?v=pickup-share1" defer></script>
   <script src="story-storage.js?v=1" defer></script>
-  <script src="cart.js?v=pickup-share1" defer></script>
-  <link rel="stylesheet" href="illustration.css?v=drawing-status1">
+  <script src="cart.js?v=credits-1" defer></script>
+  <link rel="stylesheet" href="illustration.css?v=credits-1">
   <script src="illustration.js?v=caption-gap-1" defer></script>
   <script src="preview-mark.js" defer></script>
   <script src="print-placement.js?v=product-preview1" defer></script>
@@ -52,8 +52,8 @@
   <link rel="stylesheet" href="feedback.css?v=gift-photo1">
   <link rel="stylesheet" href="hero-responsive.css?v=compact-story2">
   <script src="feedback.js?v=gift-photo1" defer></script>
-  <link rel="stylesheet" href="orders.css"><script defer src="generation-wallet.js?v=2"></script>
-  <script src="app.js?v=souz-manual-90-v1" defer></script>
+  <link rel="stylesheet" href="orders.css?v=credits-1"><script defer src="generation-wallet.js?v=credits-1"></script>
+  <script src="app.js?v=credits-1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
   <script src="image-interactions.js" defer></script>
@@ -195,7 +195,7 @@
               <small id="photo-formats">JPG, PNG, WebP · до 15 МБ</small>
               <p id="upload-status" class="input-status" aria-live="polite"></p>
               <p class="ai-privacy">После подтверждения отправим фото для создания иллюстрации. Название и год добавим отдельно.</p>
-              <p class="ai-privacy" id="generation-offer" hidden>3 бесплатные генерации в день. <button type="button" class="generation-offer-link" id="open-credit-cart" aria-haspopup="dialog" aria-controls="cart-dialog">Добавить генерации</button></p>
+              <p class="ai-privacy" id="generation-offer" hidden>3 бесплатные генерации в день. <button type="button" class="generation-offer-link" id="open-credit-cart" aria-haspopup="dialog" aria-controls="cart-dialog">Добавить генерации</button><span id="generation-reset" hidden>Лимит обновляется в 00:00 по Москве.</span></p>
               <div id="ai-panel" class="ai-panel" aria-busy="false"><p id="ai-status" class="ai-status" role="status">Подключаем создание иллюстраций…</p><button id="ai-retry" class="button button-primary ai-retry" type="button" hidden>Создать иллюстрацию</button></div>
             </div>
             <div class="control-group">
@@ -417,7 +417,7 @@
                     <path class="draw-mountains" pathLength="1" d="M16 44l16-17 12 12 9-10 12 14" stroke="#876944"/>
                     <path class="draw-hills" pathLength="1" d="M16 48q13-11 25-4t24 2" stroke="#81916e"/>
                     <circle class="draw-sun" cx="48" cy="21" r="4" fill="#daa352"/>
-                  </g><path d="M30 56h19" stroke="#c8a47b" stroke-linecap="round"/></g></svg><h2 id="drawing-title">Рисуем вашу иллюстрацию</h2><p id="drawing-time" role="status">Обычно это занимает 1–2 минуты.</p><div class="drawing-actions"><button id="drawing-action" type="button" class="button button-primary" hidden></button><button id="drawing-dismiss" type="button" class="button button-outline">Свернуть</button></div></dialog>
+                  </g><path d="M30 56h19" stroke="#c8a47b" stroke-linecap="round"/></g></svg><h2 id="drawing-title">Рисуем вашу иллюстрацию</h2><p id="drawing-time" role="status">Обычно это занимает 1–2 минуты.</p><div class="drawing-actions"><button id="drawing-buy-credits" type="button" class="button button-primary" aria-haspopup="dialog" aria-controls="cart-dialog" hidden>Купить 10 генераций за 50&nbsp;₽</button><button id="drawing-action" type="button" class="button button-primary" hidden></button><button id="drawing-dismiss" type="button" class="button button-outline">Свернуть</button></div></dialog>
   <dialog id="delete-story-dialog" aria-labelledby="delete-story-title" aria-describedby="delete-story-description">
     <form method="dialog">
       <h2 id="delete-story-title">Удалить фото?</h2>
@@ -459,7 +459,17 @@
   </dialog>
   <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
     <div class="cart-header"><div><p class="eyebrow">Ваши маленькие истории</p><h2 id="cart-title">Корзина <span id="cart-title-count">0</span></h2></div><button type="button" id="close-cart" class="cart-close" aria-label="Закрыть корзину">×</button></div>
-    <section class="credit-box" id="credit-box" hidden><strong>Ещё 10 генераций</strong><p>Пакет за 50 ₽ оплачивается отдельно от подарков.</p><button type="button" id="buy-credits">Оплатить 50 ₽</button><p role="status" id="credit-note"></p></section>
+    <button type="button" class="generation-offer-link" id="add-credits" hidden>+ Добавить 10 генераций за 50&nbsp;₽</button>
+    <section class="credit-box" id="credit-box" aria-labelledby="credit-title" hidden>
+      <div>
+        <strong id="credit-title" tabindex="-1">10 генераций</strong>
+        <p>1 пакет · 50&nbsp;₽</p>
+        <small id="credit-separate" hidden>Пакет оплачивается отдельно от подарков.</small>
+      </div>
+      <button type="button" id="buy-credits">Оплатить 50&nbsp;₽</button>
+      <button type="button" id="remove-credits" aria-label="Удалить пакет из 10 генераций">Удалить</button>
+      <p role="status" id="credit-note"></p>
+    </section>
     <div id="cart-empty" class="cart-empty"><span aria-hidden="true">♡</span><h3>Начнём с одной истории?</h3><p>Добавьте фото и выберите подарки.<br>Для доставки нужно от 3 любых вещей или одна арт-гирлянда.</p><button type="button" class="button button-primary" data-cart-continue>Собрать свою историю ↗</button><small>Электронную версию можно заказать отдельно.</small></div>
     <div id="cart-filled" class="cart-layout" hidden>
       <div class="cart-items-column"><div class="cart-progress"><strong id="cart-minimum"></strong><div class="cart-progress-track" aria-hidden="true"><span id="cart-progress-fill"></span></div><p>Считаем штуки, а не разные виды товаров.</p></div><div id="cart-items"></div><button type="button" class="cart-add-more" data-cart-continue>+ Добавить ещё одну историю</button><section id="cart-recipient" class="cart-recipient" aria-labelledby="recipient-title">
@@ -506,7 +516,7 @@
   </dialog>
   <dialog id="pickup-dialog" class="pickup-dialog" aria-labelledby="pickup-dialog-title"><div class="pickup-dialog-header"><div><p class="eyebrow">Ближе к вам</p><h2 id="pickup-dialog-title">Пункт выдачи Яндекс Маркета</h2><p id="pickup-city-label"></p></div><button type="button" id="close-pickup" class="cart-close" aria-label="Закрыть выбор пункта выдачи">×</button></div><p id="pickup-map-status" class="pickup-map-status" role="status">Загружаем карту…</p><div id="pickup-frame-slot" class="pickup-frame-slot"></div><div class="pickup-dialog-footer"><span>Выберите пункт на карте и подтвердите выбор в его карточке.</span></div></dialog>
   <button type="button" id="drawing-open" aria-haspopup="dialog" aria-controls="drawing-dialog" hidden>Статус иллюстрации</button>
-  <button type="button" id="cart-floating" class="cart-floating" data-open-cart hidden><span>Корзина · <b data-cart-count>0</b></span><strong id="cart-floating-total"></strong><span aria-hidden="true">↗</span></button>
+  <button type="button" id="cart-floating" class="cart-floating" data-open-cart hidden><span>Корзина · <b data-cart-count>0</b></span><strong><span id="cart-floating-total"></span><span id="cart-floating-credits" hidden></span></strong><span aria-hidden="true">↗</span></button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
