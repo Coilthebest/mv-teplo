@@ -79,9 +79,19 @@
     $('#cart-dialog').scrollTop = 0;
     $('#credit-title').focus({preventScroll:true});
   }
-  function removePack() {
-    selectPack(false);
+  const receiptEmail = $('#credit-email');
+  function resetEmailError() {
+    receiptEmail?.removeAttribute('aria-invalid');
     note.textContent = '';
+  }
+  receiptEmail?.addEventListener('input', resetEmailError);
+  receiptEmail?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); buy.click(); }
+  });
+  function removePack() {
+    if (receiptEmail) receiptEmail.value = '';
+    resetEmailError();
+    selectPack(false);
     document.dispatchEvent(new Event('teplo:credits-changed'));
   }
   checkGeneration().catch(() => {});
@@ -94,21 +104,29 @@
   };
   buy.onclick = async () => {
     if (!saleEnabled || !selected || buy.disabled) return;
-    buy.disabled = remove.disabled = true;
-    note.textContent = '';
+    if (!receiptEmail) { note.textContent = 'Обновите страницу для оплаты пакета.'; return; }
+    const email = receiptEmail.value.trim();
+    if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email) || receiptEmail.validity?.typeMismatch) {
+      note.textContent = email ? 'Проверьте адрес электронной почты для чека.' : 'Укажите электронную почту для чека.';
+      receiptEmail.setAttribute('aria-invalid','true');
+      receiptEmail.focus();
+      return;
+    }
+    resetEmailError();
+    buy.disabled = remove.disabled = receiptEmail.disabled = true;
     try {
       let pack = localStorage.getItem(pendingKey);
       if (!valid(pack)) {
         pack = Array.from(crypto.getRandomValues(new Uint8Array(24)), v => v.toString(16).padStart(2, '0')).join('');
         localStorage.setItem(pendingKey, pack);
       }
-      const {url} = await request('credit-create', {pack});
+      const {url} = await request('credit-create', {pack,email});
       if (new URL(url).protocol !== 'https:') throw Error('Касса не вернула ссылку на оплату.');
       location.assign(url);
     } catch (e) {
       note.textContent = e.message;
     } finally {
-      buy.disabled = remove.disabled = false;
+      buy.disabled = remove.disabled = receiptEmail.disabled = false;
     }
   };
 })();
