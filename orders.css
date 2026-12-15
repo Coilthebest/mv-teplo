@@ -18,9 +18,12 @@
 .credit-box p {margin:3px 0 0}
 #credit-separate {display:block;margin-top:5px;color:#755a45}
 .credit-email {display:grid;gap:5px;min-width:0;font:500 14px/1.35 var(--sans,system-ui,sans-serif);color:#67452f}
-.credit-email input {min-width:0;width:100%;height:44px;padding:8px 12px;border:1px solid #cbb298;background:#fffdf8;color:#472e1c;border-radius:9px;font:400 16px/1.25 var(--sans,system-ui,sans-serif);box-sizing:border-box}
-.credit-email input:focus-visible {outline:2px solid #925b31;outline-offset:2px}
-.credit-email input[aria-invalid="true"] {border-color:#9c4734}
+#credit-email {min-width:0;width:100%;height:44px;padding:8px 12px;border:1px solid #cbb298;background:#fffdf8;color:#472e1c;border-radius:9px;font:400 16px/1.25 var(--sans,system-ui,sans-serif);box-sizing:border-box}
+#credit-email:focus-visible {outline:2px solid #925b31;outline-offset:2px}
+#credit-email[aria-invalid="true"] {border-color:#9c4734}
+.credit-remember {display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer;color:#714c35;font-weight:400;font-size:13px;line-height:1.35}
+#remember-credit-email {width:18px;height:18px;flex-shrink:0;margin:0;accent-color:#79492e;cursor:pointer}
+#credit-storage-note {font-size:13px;line-height:1.4;font-weight:400;color:#8f3828}
 #buy-credits {font-weight:600;white-space:nowrap}
 #remove-credits {color:#75513a;background:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:5px}
 #credit-note {grid-column:1/-1;color:#8f3828;overflow-wrap:anywhere}

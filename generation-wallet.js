@@ -84,18 +84,65 @@
     receiptEmail?.removeAttribute('aria-invalid');
     note.textContent = '';
   }
+  const rememberEmail = $('#remember-credit-email');
+  const storageNote = $('#credit-storage-note');
+  const emailKey = 'teplo-credit-receipt-email-v1';
+  const validEmail = email => email.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email);
+  let remembered = '';
+  function restoreEmail(reset = false) {
+    if (!receiptEmail || !rememberEmail) return;
+    let email = '';
+    try { email = localStorage.getItem(emailKey) || ''; } catch {}
+    if (!validEmail(email)) email = '';
+    if (reset || !receiptEmail.value || receiptEmail.value === remembered) {
+      receiptEmail.value = email;
+      resetEmailError();
+    }
+    remembered = email;
+    rememberEmail.checked = !!email;
+    storageNote.textContent = '';
+  }
+  function updateEmail() {
+    if (!rememberEmail || !receiptEmail) return;
+    const email = rememberEmail.checked ? receiptEmail.value.trim() : '';
+    if (email && (!validEmail(email) || receiptEmail.validity?.typeMismatch)) return;
+    try {
+      if (email) localStorage.setItem(emailKey, email);
+      else localStorage.removeItem(emailKey);
+      remembered = email;
+      storageNote.textContent = '';
+    } catch {
+      rememberEmail.checked = !!remembered;
+      storageNote.textContent = email
+        ? 'Браузер не смог сохранить почту. Введите её при следующей покупке.'
+        : 'Не удалось удалить почту. Очистите данные сайта в браузере.';
+    }
+  }
+  restoreEmail();
+  rememberEmail?.addEventListener('change', updateEmail);
+  function saveEditedEmail() {
+    if (rememberEmail?.checked && receiptEmail.value.trim() !== remembered) updateEmail();
+  }
+  receiptEmail?.addEventListener('change', saveEditedEmail);
+  receiptEmail?.addEventListener('blur', saveEditedEmail);
+  window.addEventListener('storage', event => {
+    if (event.key === emailKey || event.key === null) restoreEmail();
+  });
   receiptEmail?.addEventListener('input', resetEmailError);
   receiptEmail?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); buy.click(); }
   });
   function removePack() {
-    if (receiptEmail) receiptEmail.value = '';
-    resetEmailError();
+    restoreEmail(true);
     selectPack(false);
     document.dispatchEvent(new Event('teplo:credits-changed'));
   }
   checkGeneration().catch(() => {});
-  window.addEventListener('pageshow', event => { if (event.persisted) restoreSelection(); });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    restoreSelection();
+    restoreEmail(!selected);
+  });
   document.addEventListener('teplo:cart-cleared', removePack);
   link.onclick = $('#add-credits').onclick = openCreditCart;
   remove.onclick = () => {
@@ -106,13 +153,14 @@
     if (!saleEnabled || !selected || buy.disabled) return;
     if (!receiptEmail) { note.textContent = 'Обновите страницу для оплаты пакета.'; return; }
     const email = receiptEmail.value.trim();
-    if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email) || receiptEmail.validity?.typeMismatch) {
+    if (!validEmail(email) || receiptEmail.validity?.typeMismatch) {
       note.textContent = email ? 'Проверьте адрес электронной почты для чека.' : 'Укажите электронную почту для чека.';
       receiptEmail.setAttribute('aria-invalid','true');
       receiptEmail.focus();
       return;
     }
     resetEmailError();
+    if (rememberEmail?.checked) updateEmail();
     buy.disabled = remove.disabled = receiptEmail.disabled = true;
     try {
       let pack = localStorage.getItem(pendingKey);

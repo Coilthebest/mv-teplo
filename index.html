@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="feedback.css?v=gift-photo1">
   <link rel="stylesheet" href="hero-responsive.css?v=compact-story2">
   <script src="feedback.js?v=gift-photo1" defer></script>
-  <link rel="stylesheet" href="orders.css?v=credit-receipt-1"><script defer src="generation-wallet.js?v=credit-receipt-1"></script>
+  <link rel="stylesheet" href="orders.css?v=credit-remember-1"><script defer src="generation-wallet.js?v=credit-remember-1"></script>
   <script src="app.js?v=credits-1" defer></script>
   <script src="memory-motion.js?v=tsaritsyno1" defer></script>
 <style>img, canvas, svg image { -webkit-touch-callout: none; -webkit-user-drag: none; }</style>
@@ -466,9 +466,12 @@
         <p>1 пакет · 50&nbsp;₽</p>
         <small id="credit-separate" hidden>Пакет оплачивается отдельно от подарков.</small>
       </div>
-      <label class="credit-email" for="credit-email">Электронная почта для чека
+      <div class="credit-email">
+        <label for="credit-email">Электронная почта для чека</label>
         <input id="credit-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@example.ru" aria-describedby="credit-note" required>
-      </label>
+        <label class="credit-remember"><input id="remember-credit-email" type="checkbox" autocomplete="off"><span>Запомнить почту на этом устройстве</span></label>
+        <small id="credit-storage-note" role="status"></small>
+      </div>
       <button type="button" id="buy-credits">Оплатить 50&nbsp;₽</button>
       <button type="button" id="remove-credits" aria-label="Удалить пакет из 10 генераций">Удалить</button>
       <p role="status" id="credit-note"></p>
