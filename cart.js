@@ -82,7 +82,6 @@
     $('#cart-filled').hidden = !giftQty;
     $('#cart-floating').hidden = !count;
     $('#cart-floating-total').hidden = !giftQty;
-    $('#cart-floating-total').textContent = P.money(c.total);
     $('#cart-floating-credits').hidden = !credits;
     $('#cart-floating-credits').textContent = (giftQty ? ' + ' : '') + P.money(5000);
     $('#cart-items').innerHTML = c.rows.map(itemMarkup).join('');
@@ -100,9 +99,7 @@
     $('#cart-discount').textContent = `−${P.money(c.discount)}`;
     $('#cart-discount-row').hidden = !c.discount;
     $('#cart-pack-cost').textContent = P.money(c.packagingCost);
-    $('#cart-pack-row').hidden = !c.physicalCount;
-    $('#cart-delivery-row').hidden = !c.physicalCount;
-    $('#cart-total').textContent = P.money(c.total);
+    $('#cart-pack-row').hidden = !c.packagingCost;
     $('#cart-gifts').hidden = !c.physicalCount;
     $('#cart-gifts').textContent = 'Электронная копия каждого рисунка в HD-качестве — в подарок.';
     window.TeploCheckout.setOrderState(c, promo?.door === true);

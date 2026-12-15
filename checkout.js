@@ -17,7 +17,7 @@
   let etaPoint=null,quote=null,etaTask=Promise.resolve(),widgetEstimate=null,etaVersion=0,etaTimer;
   const widgetCalculationVersion = 2;
   function currentWidgetDate(point) {
-    return widgetEstimate?.point === point && widgetEstimate.expires > Date.now() ? widgetEstimate.date : '';
+    return widgetEstimate && widgetEstimate.point === point && widgetEstimate.expires > Date.now() ? widgetEstimate.date : '';
   }
   function showWidgetDate(el, date) {
     el.textContent = `Ориентировочная доставка: ${date}. Планируем отправку на следующий день (посылка до 2 кг).`;
@@ -62,14 +62,21 @@
   let tariffEnabled=false, basket={total:0,goods:0,assessed:0}, rate=null, rateKey='', rateTimer;
   const money = n => window.TeploPricing.money(n);
   function paintRate() {
-    const needsRate = tariffEnabled && physical && !isDoor();
-    const waiting = needsRate && !rate;
+    const needsRate = tariffEnabled && physical && !isDoor() && !!pickup;
     const customer = needsRate && rate ? rate.customer : 0;
-    $('#cart-delivery-price').textContent = waiting ? (pickup ? 'Уточняем тариф' : 'После выбора ПВЗ') : money(customer);
-    $('#cart-total').textContent = waiting ? money(basket.total)+' + доставка' : money(basket.total+customer);
-    $('#cart-floating-total').textContent = money(basket.total+customer);
+    const total = money(basket.total + customer);
+    $('#cart-delivery-row').hidden = customer === 0;
+    $('#cart-delivery-price').textContent = customer ? money(customer) : '';
+    $('#cart-total').textContent = total;
+    $('#cart-floating-total').textContent = total;
+    const source = $('#pickup-source-note');
+    if (needsRate && !rate) {
+      source.textContent = $('#pickup-retry').hidden ? 'Уточняем тариф…' : 'Не удалось рассчитать стоимость доставки.';
+    } else {
+      source.textContent = pickup ? 'Выбран на карте Яндекса' : '';
+    }
     const panel=$('#pickup-contribution');
-    panel.hidden = !needsRate || !rate || rate.tariff <= 40000;
+    panel.hidden = customer === 0;
     if (panel.hidden) return;
     $('#pickup-rate').textContent = money(rate.tariff);
     $('#pickup-share').textContent = '−'+money(rate.tariff-customer);
@@ -105,8 +112,8 @@
       rateTimer=setTimeout(()=>refreshRate(true),Math.max(1,q.expires-Date.now()));
     }).catch(()=>{
       if (seq!==rateVersion) return;
-      $('#cart-delivery-price').textContent='Не удалось рассчитать';
       $('#pickup-retry').hidden=false;
+      paintRate();
     });
   }
   let rateVersion=0;
@@ -129,7 +136,6 @@
     $('#pickup-field').hidden = isDoor();
     $('#pickup-selected').hidden = !pickup;
     $('#pickup-address').textContent = pickup?.address || '';
-    $('#pickup-source-note').textContent = pickup ? 'Выбран на карте Яндекса' : '';
     $('#choose-pickup-text').textContent = pickup ? 'Изменить пункт выдачи' : 'Выбрать ПВЗ на карте';
   }
   function writeRemembered(value) {

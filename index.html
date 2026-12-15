@@ -37,10 +37,10 @@
   <link rel="stylesheet" href="readability.css?v=delivery-compact">
   <link rel="stylesheet" href="/legal.css">
   <script src="checkout-rules.js?v=pickup-eta1" defer></script>
-  <script src="checkout.js?v=pickup-share1" defer></script>
+  <script src="checkout.js?v=paid-shipping-1" defer></script>
   <script src="payment.js?v=pickup-share1" defer></script>
   <script src="story-storage.js?v=1" defer></script>
-  <script src="cart.js?v=credits-1" defer></script>
+  <script src="cart.js?v=paid-shipping-1" defer></script>
   <link rel="stylesheet" href="illustration.css?v=credits-1">
   <script src="illustration.js?v=caption-gap-1" defer></script>
   <script src="preview-mark.js" defer></script>
@@ -476,7 +476,7 @@
       <button type="button" id="remove-credits" aria-label="Удалить пакет из 10 генераций">Удалить</button>
       <p role="status" id="credit-note"></p>
     </section>
-    <div id="cart-empty" class="cart-empty"><span aria-hidden="true">♡</span><h3>Начнём с одной истории?</h3><p>Добавьте фото и выберите подарки.<br>Для доставки нужно от 3 любых вещей или одна арт-гирлянда.</p><button type="button" class="button button-primary" data-cart-continue>Собрать свою историю ↗</button><small>Электронную версию можно заказать отдельно.</small></div>
+    <div id="cart-empty" class="cart-empty"><span aria-hidden="true">♡</span><h3>Начнём с одной истории?</h3><p>Добавьте фото и выберите подарки.<br>Минимальный заказ — 3 любых изделия или одна арт-гирлянда.</p><button type="button" class="button button-primary" data-cart-continue>Собрать свою историю ↗</button><small>Электронную версию можно заказать отдельно.</small></div>
     <div id="cart-filled" class="cart-layout" hidden>
       <div class="cart-items-column"><div class="cart-progress"><strong id="cart-minimum"></strong><div class="cart-progress-track" aria-hidden="true"><span id="cart-progress-fill"></span></div><p>Считаем штуки, а не разные виды товаров.</p></div><div id="cart-items"></div><button type="button" class="cart-add-more" data-cart-continue>+ Добавить ещё одну историю</button><section id="cart-recipient" class="cart-recipient" aria-labelledby="recipient-title">
           <p class="eyebrow">Последние штрихи</p><h3 id="recipient-title">Кому отправить историю?</h3>
@@ -491,7 +491,7 @@
           <div id="recipient-delivery" class="recipient-delivery">
             <div id="delivery-choice" hidden><label for="delivery-method">Способ доставки</label><select id="delivery-method"><option value="door">Бесплатная доставка до двери</option><option value="pickup">Пункт выдачи Яндекс Маркета</option></select></div>
             <div id="door-field" hidden><label for="door-address">Адрес доставки до двери</label><textarea id="door-address" maxlength="500" rows="2" autocomplete="street-address" aria-describedby="recipient-pickup-error" placeholder="Город, улица, дом, квартира"></textarea></div>
-            <div id="pickup-field" class="pickup-field"><span class="pickup-label">Пункт выдачи Яндекс Маркета <span aria-hidden="true">*</span></span><div id="pickup-selected" class="pickup-selected" hidden><span>Пункт выдачи выбран</span><strong id="pickup-address"></strong><small id="pickup-source-note"></small><small id="pickup-eta" role="status"></small></div><button type="button" id="choose-pickup" class="choose-pickup" aria-haspopup="dialog" aria-controls="pickup-dialog" aria-describedby="recipient-pickup-error"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="choose-pickup-text">Выбрать ПВЗ на карте</span><svg class="pickup-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button><button type="button" class="pickup-retry" id="pickup-retry" hidden>Рассчитать доставку ещё раз</button>
+            <div id="pickup-field" class="pickup-field"><span class="pickup-label">Пункт выдачи Яндекс Маркета <span aria-hidden="true">*</span></span><div id="pickup-selected" class="pickup-selected" hidden><span>Пункт выдачи выбран</span><strong id="pickup-address"></strong><small id="pickup-source-note" role="status"></small><small id="pickup-eta" role="status"></small></div><button type="button" id="choose-pickup" class="choose-pickup" aria-haspopup="dialog" aria-controls="pickup-dialog" aria-describedby="recipient-pickup-error"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="choose-pickup-text">Выбрать ПВЗ на карте</span><svg class="pickup-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button><button type="button" class="pickup-retry" id="pickup-retry" hidden>Рассчитать доставку ещё раз</button>
               <section class="pickup-contribution" id="pickup-contribution" aria-labelledby="pickup-contribution-title" aria-live="polite" hidden>
                 <h4 id="pickup-contribution-title">Часть доставки берём на себя</h4>
                 <p>До выбранного пункта доставка стоит дороже. Мастерская оплатит часть пути вашего подарка.</p>
@@ -511,7 +511,7 @@
           <label><input type="radio" name="cart-packaging" value="gift-stars" aria-label="Синяя с золотыми ёлками"><span><i class="swatch-navy"></i>Ёлки</span></label>
         </div>
         <figure class="paper-preview"><img id="cart-paper-preview" src="assets/packaging-ordinary.webp" alt="Крафтовая коробка с бечёвкой" width="480" height="480" loading="lazy" decoding="async"><figcaption id="cart-paper-caption" aria-live="polite">Крафтовая коробка и пузырчатая плёнка</figcaption></figure>
-      </fieldset><div id="cart-discounts" class="cart-discounts"></div><dl class="cart-totals"><div><dt>Товары</dt><dd id="cart-subtotal"></dd></div><div id="cart-discount-row"><dt>Скидки и подарки</dt><dd id="cart-discount"></dd></div><div id="cart-pack-row"><dt>Упаковка</dt><dd id="cart-pack-cost"></dd></div><div id="cart-delivery-row"><dt>Доставка <small class="cart-shipping-method">до ПВЗ Яндекс Маркета</small></dt><dd id="cart-delivery-price">0 ₽</dd></div><div class="cart-grand-total"><dt>Итого</dt><dd id="cart-total" aria-live="polite"></dd></div></dl><p id="cart-gifts" class="cart-gifts"></p>
+      </fieldset><div id="cart-discounts" class="cart-discounts"></div><dl class="cart-totals"><div><dt>Товары</dt><dd id="cart-subtotal"></dd></div><div id="cart-discount-row"><dt>Скидки и подарки</dt><dd id="cart-discount"></dd></div><div id="cart-pack-row" hidden><dt>Упаковка</dt><dd id="cart-pack-cost"></dd></div><div id="cart-delivery-row" hidden><dt>Доставка <small class="cart-shipping-method">до ПВЗ Яндекс Маркета</small></dt><dd id="cart-delivery-price"></dd></div><div class="cart-grand-total"><dt>Итого</dt><dd id="cart-total" aria-live="polite"></dd></div></dl><p id="cart-gifts" class="cart-gifts"></p>
         <nav class="cart-legal-links" aria-label="Информация перед оплатой">
           <a href="/offer.html" target="_blank" rel="noopener">Условия заказа и возврата</a>
           <a href="/privacy.html" target="_blank" rel="noopener">Обработка данных</a>
