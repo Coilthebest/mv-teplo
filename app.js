@@ -162,6 +162,40 @@
     setStatus('');
   }
 
+  // Only draw the watermarked image already used in the workshop. No HD request.
+  const artView = $('#illustration-view');
+  const viewButton = document.createElement('button');
+  viewButton.type = 'button';
+  viewButton.className = 'view-illustration';
+  viewButton.setAttribute('aria-haspopup', 'dialog');
+  viewButton.setAttribute('aria-controls', 'illustration-view');
+  viewButton.textContent = 'Рассмотреть иллюстрацию';
+  if (artView) {
+    const sheet = artView.querySelector('canvas');
+    const viewport = artView.querySelector('.art-view-scroll');
+    const zoom = artView.querySelector('.art-zoom');
+    function setZoom(on) {
+      zoom.setAttribute('aria-pressed', String(on));
+      zoom.textContent = on ? 'Целиком' : 'Увеличить';
+      viewport.classList.toggle('is-zoomed', on);
+      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+    }
+    viewButton.addEventListener('click', () => {
+      const image = state.illustration;
+      if (!image || artView.open) return;
+      sheet.width = image.naturalWidth;
+      sheet.height = image.naturalHeight;
+      sheet.getContext('2d').drawImage(image, 0, 0);
+      artView.showModal();
+      setZoom(false);
+    });
+    const toggleZoom = () => setZoom(!viewport.classList.contains('is-zoomed'));
+    zoom.addEventListener('click', toggleZoom);
+    sheet.addEventListener('click', toggleZoom);
+    artView.querySelector('.art-close').addEventListener('click', () => artView.close());
+    artView.addEventListener('close', () => { sheet.width = sheet.height = 1; });
+  }
   function updatePreviewMode() {
     renderSlots();
     const hasPhoto = Boolean(state.upload);
@@ -188,6 +222,7 @@
       const label = state.illustration ? 'Ваша иллюстрация' : hasPhoto ? 'Ваше фото' : 'Примеры мастерской';
       mode.replaceChildren(dot, document.createTextNode(label));
     }
+    if (artView && state.illustration && (gridOpen || state.product !== 'garland')) mode.replaceChildren(viewButton);
     previewStage.classList.toggle('has-illustration', Boolean(state.illustration));
     showGridButton.hidden = gridOpen;
     $('#add-to-cart').disabled = !canOrderProduct() || savingCart || state.generating;

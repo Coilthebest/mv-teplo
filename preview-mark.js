@@ -10,13 +10,21 @@ function markTeploPreview(data, width, height, channels, stride, offset) {
   const scale = width / 440;
   for (let y = 0; y < height; y++) {
     const row = Math.floor((y / scale + 20) / 108);
-    const my = Math.floor((y / scale + 20) % 108);
-    if (my >= maskHeight) continue;
+    // Enlarge the logo within each tile, keeping the same number of marks.
+    const fy = ((y / scale + 20) % 108 - 24) / 1.12 + 24;
+    const my = Math.floor(fy);
+    if (my < 0 || my >= maskHeight - 1) continue;
+    const dy = fy - my;
     for (let x = 0; x < width; x++) {
-      const mx = Math.floor((x / scale + (row % 2 ? 84 : 6)) % 184);
-      if (mx >= maskWidth || !mask[my * maskWidth + mx]) continue;
+      const fx = ((x / scale + (row % 2 ? 84 : 6)) % 184 - 72) / 1.12 + 72;
+      const mx = Math.floor(fx);
+      if (mx < 0 || mx >= maskWidth - 1) continue;
+      const dx = fx - mx, i = my * maskWidth + mx;
+      const coverage = (1-dy) * ((1-dx)*mask[i] + dx*mask[i+1]) +
+        dy * ((1-dx)*mask[i+maskWidth] + dx*mask[i+maskWidth+1]);
+      if (!coverage) continue;
       const p = offset + y * stride + x * channels;
-      const alpha = mask[my * maskWidth + mx] / 255 * .24;
+      const alpha = coverage / 255 * .18;
       const tone = data[p] * .30 + data[p+1] * .59 + data[p+2] * .11 > 145 ? 73 : 247;
       for (let c = 0; c < 3; c++) data[p+c] += Math.round((tone - data[p+c]) * alpha);
     }
