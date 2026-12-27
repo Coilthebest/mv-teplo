@@ -89,4 +89,44 @@ ${p.steps.map(step => guideStep(p,step)).join('\n')}
 const locations = [`${origin}/`, ...products.map(url)];
 fs.writeFileSync(path.join(root,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locations.map(loc=>`  <url><loc>${loc}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(root,'robots.txt'),`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+
+// Keep the visible example orders in index.html in sync with the real cart.
+// Commit the regenerated home page along with any catalogue or pricing changes.
+function refreshHome() {
+  const file = path.join(root, 'index.html');
+  let html = fs.readFileSync(file, 'utf8');
+  const orders = {
+    file: [{product:'digital'}],
+    garland: [{product:'garland', format:'5', artworks:[]}],
+    cards: [{product:'paper', material:'matte', format:'10 × 15 см', qty:3}],
+    trio: [{product:'frame'}, {product:'magnet',format:'6 × 9 см (рекомендуем)'}, {product:'keychain'}],
+  };
+  for (const [id, items] of Object.entries(orders)) {
+    const {canOrder, total, discount, promotions} = pricing.calculate(items);
+    if (!canOrder || total <= 0) throw Error(`Invalid gift estimate: ${id}`);
+    const value = esc(pricing.money(total));
+    const label = discount ? `${value}<small>со скидкой ${esc(promotions[0].rate)}%</small>` : value;
+    const field = new RegExp(`(<dd class="gift-total" data-estimate="${id}">)[\\s\\S]*?(</dd>)`, 'g');
+    if (html.match(field)?.length !== 1) throw Error(`Expected one gift estimate: ${id}`);
+    html = html.replace(field, (_, start, end) => start + label + end);
+  }
+
+  // The list follows the order of the public catalogue links, excluding builder parameters.
+  const navigation = html.match(/<div class="product-details-links">([\s\S]*?)<\/div>/)?.[1] || '';
+  const links = [...navigation.matchAll(/<a href="(\/podarki\/[^"]+\/)">/g)];
+  const entries = links.map(([, href], i) => {
+    const product = products.find(p => url(p) === origin + href);
+    if (!product) throw Error(`Unknown gift page: ${href}`);
+    return {'@type':'ListItem',position:i+1,name:product.short,url:url(product)};
+  });
+  if (new Set(entries.map(e => e.url)).size !== products.length || entries.length !== products.length)
+    throw Error('Home catalogue links and public gift pages differ');
+  const list = {'@context':'https://schema.org','@type':'ItemList','@id':origin+'/#collection',
+    name:'Подарки из ваших фотографий',numberOfItems:entries.length,itemListElement:entries};
+  const tag = /(<script id="gift-list" type="application\/ld\+json">)[\s\S]*?(<\/script>)/g;
+  if (html.match(tag)?.length !== 1) throw Error('Expected one gift list on home page');
+  html = html.replace(tag, (_, start, end) => start + json(list) + end);
+  fs.writeFileSync(file,html);
+}
+refreshHome();
 console.log(`Generated ${products.length} product pages and sitemap (${locations.length} URLs).`);

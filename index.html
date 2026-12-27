@@ -8,8 +8,8 @@
   <script>if(location.hash==='#payment-return') location.replace('/thanks.html');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8ec">
-  <meta name="description" content="В мастерской Teplo превратим ваше фото в иллюстрацию для магнита, постера, брелока или арт-гирлянды. Добавьте надпись и посмотрите эскиз до заказа.">
-  <title>MV Тепло — подарки по фото и иллюстрации на заказ</title>
+  <meta name="description" content="Превратим ваш снимок в иллюстрацию с личной надписью. Сравните цены на подарки и посмотрите эскиз до заказа. Доставка в Москву и другие города России.">
+  <title>Подарки по фото на заказ — постеры, магниты и гирлянды | MV Тепло</title>
   <link rel="canonical" href="https://mv-teplo.ru/">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="google-site-verification" content="EVGldO9WG6f9l_uR9NXLJiDBxjlLM4RtjmAAOgp5i-0">
@@ -17,8 +17,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MV Тепло">
   <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="MV Тепло — подарки по фото и иллюстрации на заказ">
-  <meta property="og:description" content="Ваше фото станет иллюстрацией, а иллюстрация — личным подарком: магнитом, постером, брелоком, футболкой или арт-гирляндой.">
+  <meta property="og:title" content="Подарки по фото на заказ — постеры, магниты и гирлянды | MV Тепло">
+  <meta property="og:description" content="Превратим ваш снимок в иллюстрацию с личной надписью. Сравните цены на подарки и посмотрите эскиз до заказа. Доставка в Москву и другие города России.">
   <meta property="og:url" content="https://mv-teplo.ru/">
   <meta property="og:image" content="https://mv-teplo.ru/assets/catalog-garland.webp">
   <meta property="og:image:width" content="1050">
@@ -49,6 +49,8 @@
     ]
   }
   </script>
+
+  <script id="gift-list" type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","@id":"https://mv-teplo.ru/#collection","name":"Подарки из ваших фотографий","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"Постер в рамке","url":"https://mv-teplo.ru/podarki/poster-v-ramke/"},{"@type":"ListItem","position":2,"name":"Магнит с фото","url":"https://mv-teplo.ru/podarki/magnit-s-foto/"},{"@type":"ListItem","position":3,"name":"Брелок с фото","url":"https://mv-teplo.ru/podarki/brelok-s-foto/"},{"@type":"ListItem","position":4,"name":"Наклейка с фото","url":"https://mv-teplo.ru/podarki/nakleyka-s-foto/"},{"@type":"ListItem","position":5,"name":"Футболка с принтом","url":"https://mv-teplo.ru/podarki/futbolka-s-foto/"},{"@type":"ListItem","position":6,"name":"Матовая карточка","url":"https://mv-teplo.ru/podarki/foto-bez-ramki/"},{"@type":"ListItem","position":7,"name":"Арт-гирлянда","url":"https://mv-teplo.ru/podarki/art-girlyanda/"},{"@type":"ListItem","position":8,"name":"Электронная иллюстрация","url":"https://mv-teplo.ru/podarki/illyustratsiya-po-foto/"}]}</script>
 
   <link rel="stylesheet" href="styles.css?v=upright2">
   <link rel="stylesheet" href="memories.css?v=gallery9">
@@ -84,6 +86,34 @@
     .examples-jump{display:inline-flex;align-items:center;gap:.8rem;min-height:44px;padding:5px 15px;margin:0 0 15px;border:1px solid #b68d63;border-radius:5px;background:#fff8eb;color:#62351f;font-size:14px;text-decoration:none}
     .examples-jump:hover,.examples-jump:focus-visible{background:#f4e3c9}
     .collection-image .work-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .gift-catalog-jump,.gift-cost-link,#gift-budgets a{color:#71421f;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+    .gift-catalog-jump{display:inline-flex;align-items:center;gap:.45em;min-height:44px;font-weight:600}
+    .hero .hero-description{margin-bottom:10px}
+    .gift-catalog-jump:hover,.gift-cost-link:hover,#gift-budgets a:hover{color:#482c20;text-decoration-thickness:2px}
+    #gift-budgets{margin-top:32px;padding:clamp(20px,3vw,36px);background:#f8ecd8;border-radius:10px;scroll-margin-top:24px}
+    #gift-budgets-title{font:normal clamp(26px,3vw,38px)/1.15 var(--serif);margin:0}
+    .gift-estimates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:26px 0 20px}
+    .gift-estimates>div{display:flex;flex-direction:column;align-items:start;border-top:1px solid #dcbf98;padding-top:16px}
+    .gift-estimates dt{font:normal 21px/1.3 var(--serif)}
+    .gift-estimates dd{font:normal 15px/1.55 var(--sans);color:#674d37;margin:10px 0 18px}
+    .gift-estimates .gift-total{font-weight:650;font-size:21px;color:#482c20;margin:auto 0 0}
+    .gift-total small{display:block;color:#734925;font-size:13px;font-weight:500}
+    #gift-budgets>p{font-size:14px;line-height:1.55;color:#674d37;margin:0}
+    @media(max-width:1000px){.gift-estimates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:680px){
+      #collection .section-aside{display:block;margin:10px 0 0;font-size:14px}
+      #collection .section-aside br{display:none}
+      #collection .section-heading{display:block}
+      .hero .hero-description{margin-bottom:2px}
+    }
+    @media(max-width:580px){
+      .gift-estimates{grid-template-columns:1fr;gap:14px;margin:18px 0}
+      .gift-estimates>div{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding-top:14px}
+      .gift-estimates dt{font-size:19px}
+      .gift-estimates dd{margin:6px 0 0;grid-column:1/-1;font-size:14px}
+      .gift-estimates .gift-total{grid-column:2;grid-row:1;text-align:right;font-size:17px;margin:0}
+      .gift-total small{font-size:12px}
+    }
     .product-details-nav{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:#765a43}
     .product-details-nav p{margin-bottom:12px;font-size:16px;color:#62351f}
     .product-details-links{display:flex;flex-wrap:wrap;gap:12px 24px}
@@ -102,7 +132,7 @@
     <div class="container nav-row">
       <a class="brand" href="#" aria-label="Teplo — на главную"><svg class="brand-logo" viewBox="112 372 1030 740" role="img" aria-labelledby="teplo-header-logo"><title id="teplo-header-logo">Teplo — мастерская воспоминаний</title><image href="assets/teplo-photo-garland.png" width="1254" height="1254"/></svg></a>
       <nav class="desktop-nav" aria-label="Основная навигация">
-        <a href="#story">Превращение</a><a href="#collection">На чём сохранить</a><a href="#questions">Вопросы</a>
+        <a href="#story">Превращение</a><a href="#collection">Подарки и цены</a><a href="#questions">Вопросы</a>
       </nav>
       <a class="nav-cta" href="#constructor">Создать свой <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <button type="button" class="cart-toggle" data-open-cart aria-haspopup="dialog" aria-controls="cart-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4ZM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Корзина</span><b data-cart-count>0</b></button>
@@ -113,15 +143,17 @@
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><svg class="little-star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg> MV Тепло · мастерская воспоминаний</p>
-        <h1 id="hero-title"><span class="hero-desktop-text">Мгновения,<br>которые хочется<br><em>оставить рядом.</em></span><span class="hero-phone-text">Мгновения, которые<br> хочется <em>оставить рядом.</em></span></h1>
-        <p class="hero-description"><span class="hero-desktop-text">Подарки по вашим фотографиям: любимое фото станет тёплой иллюстрацией.<br class="desktop-break"> А иллюстрация — подарком, в котором есть вы.</span><span class="hero-phone-text">Превратим ваше фото в рисованную иллюстрацию, а её — в тёплый подарок.</span></p>
+        <h1 id="hero-title">Подарки по фото,<br>которые хочется<br><em>оставить рядом.</em></h1>
+        <p class="hero-description">Сделаем из вашего снимка иллюстрацию. Примерьте её на постер, магнит или футболку и добавьте свои слова.<br>
+          <a class="gift-catalog-jump" href="#collection">Смотреть подарки и цены <span aria-hidden="true">↓</span></a>
+        </p>
       </div>
       <div class="hero-art" aria-label="Примеры рисованных подарков по фотографии">
         <div class="hero-note"><span>тот самый день,<br> только навсегда</span></div>
         <div class="hero-art-visual">
           <span class="hero-arc" aria-hidden="true"></span>
-          <div class="hero-frame"><img src="assets/couple-art.webp" width="1086" height="1448" alt="Рисованная история любви: поцелуй у шатра, 2025."></div>
-          <div class="hero-magnet"><img src="assets/hero-devichnik-art.webp" width="1086" height="1448" alt="Девичник: три подруги в кафе у моря, 2025."></div>
+          <div class="hero-frame"><img src="assets/couple-art.webp" width="1086" height="1448" fetchpriority="high" alt="Постер в рамке с иллюстрацией по свадебной фотографии у шатра"></div>
+          <div class="hero-magnet"><img src="assets/hero-devichnik-art.webp" width="1086" height="1448" alt="Магнит с иллюстрацией трёх подруг на девичнике у моря"></div>
           <div class="hero-seal occasion-seal" aria-label="На свадьбу, день рождения, Новый год и просто на память">
             <b>На свадьбу,<br>день рождения,<br>Новый год<br>и просто<br>на память</b>
           </div>
@@ -130,7 +162,7 @@
         <p class="hero-art-caption">Идеальный подарок для родных и близких <em>по цене ужина в кафе</em></p>
       </div>
       <div class="hero-actions-wrap">
-        <div class="hero-review-actions"><a class="button button-primary" href="#constructor">Создать свою историю <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <div class="hero-review-actions"><a class="button button-primary" href="#constructor">Создать свой подарок <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
           <a class="reviews-jump" href="#feedback"><span aria-hidden="true">☆</span><span class="hero-review-label"><span class="hero-desktop-text">Отзывы</span><span class="hero-phone-text">Читать отзывы</span></span><span class="hero-phone-text hero-review-arrow" aria-hidden="true">›</span></a></div>
         <div class="hero-footnote"><span class="tiny-picture" aria-hidden="true">▧</span> Ваше фото. Ваша надпись. Ваш особенный момент.</div>
       </div>
@@ -301,7 +333,7 @@
     </section>
 
     <section class="collection-section container" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading"><div><p class="eyebrow">Примеры реальных работ</p><h2 id="collection-title">Пусть хорошее <em>будет рядом.</em></h2></div><p class="section-aside">Одна иллюстрация —<br>ваши способы сказать «помню».</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Каталог и цены</p><h2 id="collection-title">Подарки <em>из ваших фотографий</em></h2></div><p class="section-aside">Выберите изделие для своего фото.<br> <a href="#gift-budgets" class="gift-cost-link">Сравнить стоимость заказов</a></p></div>
       <div class="collection-grid">
         <a class="collection-card" href="#constructor" data-choose-product="frame"><div class="collection-image collection-frame"><img class="work-photo" src="assets/catalog-caspian-frame.webp" alt="Иллюстрация «Каспийское море» в белой рамке" loading="lazy"></div><div class="collection-title"><h3>Постер в рамке</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Для дома, в который хочется возвращаться</p><div class="collection-price">760 ₽ <span>10 × 15 см</span></div></a>
         <a class="collection-card" href="#constructor" data-choose-product="magnet"><div class="collection-image collection-magnet"><img class="work-photo" src="assets/magnets.webp" alt="Три магнита разных форматов с иллюстрациями Гусь-Железный, День рождения Лии и Albert &amp; Sofia" loading="lazy"></div><div class="collection-title"><h3>Магнит акриловый <em class="premium">(Premium)</em></h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Маленькое «а помнишь?» каждый день</p><div class="collection-price">570 ₽ <span>6 × 9 см · заказ от 3 изделий</span></div></a>
@@ -327,10 +359,28 @@
           <div class="collection-price">1 350 ₽ <span>10 иллюстраций</span></div>
         </a>
       </div>
-      <a class="digital-offer" href="#constructor" data-choose-product="digital"><span class="digital-symbol" aria-hidden="true">↧</span><div><h3>История в электронном виде в HD-качестве</h3><p>При любом заказе электронная копия в HD-качестве — в подарок.</p></div><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <p class="collection-note">Макеты показывают пример оформления. Доставка до пункта выдачи Яндекс Маркета, заказ — от 3 изделий в любом сочетании или одна арт-гирлянда.</p>
+      <a class="digital-offer" href="#constructor" data-choose-product="digital"><span class="digital-symbol" aria-hidden="true">↧</span><div><h3>Электронная иллюстрация в HD</h3><p>Можно заказать отдельно. При покупке изделия HD-копия его иллюстрации идёт в подарок.</p></div><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <p class="collection-note">На макетах показаны примеры оформления. Арт-гирлянду и электронную иллюстрацию можно заказать по одной. Если в заказе нет гирлянды, для печати выберите от трёх изделий в любом сочетании.</p>
+      <section id="gift-budgets" aria-labelledby="gift-budgets-title">
+        <h3 id="gift-budgets-title">Сколько стоит подарок?</h3>
+        <dl class="gift-estimates">
+          <div><dt><a href="/podarki/illyustratsiya-po-foto/">Иллюстрация в HD</a></dt>
+            <dd>Для поздравления в мессенджере. Один файл без доставки.</dd>
+            <dd class="gift-total" data-estimate="file">499 ₽</dd></div>
+          <div><dt><a href="/podarki/art-girlyanda/">Гирлянда из 5 фото</a></dt>
+            <dd>Пять моментов вашей истории в белых рамках на прищепках.</dd>
+            <dd class="gift-total" data-estimate="garland">890 ₽</dd></div>
+          <div><dt><a href="/podarki/foto-bez-ramki/">Три карточки</a></dt>
+            <dd>Три снимка из поездки на матовой бумаге, по 10 × 15 см каждый.</dd>
+            <dd class="gift-total" data-estimate="cards">1 140 ₽</dd></div>
+          <div><dt>Семейный набор</dt>
+            <dd><a href="/podarki/poster-v-ramke/">Постер в рамке</a>, <a href="/podarki/magnit-s-foto/">магнит 6 × 9 см</a> и <a href="/podarki/brelok-s-foto/">брелок</a>.</dd>
+            <dd class="gift-total" data-estimate="trio">1 782 ₽<small>со скидкой 10%</small></dd></div>
+        </dl>
+        <p>Цены указаны без промокода. Обычная упаковка включена. Срок и стоимость доставки появятся в корзине после выбора пункта выдачи.</p>
+      </section>
       <nav class="product-details-nav" aria-label="Подробнее о подарках">
-        <p>Выберите подарок и узнайте о нём больше</p>
+        <p>Размеры, материалы и советы по выбору фото</p>
         <div class="product-details-links">
           <a href="/podarki/poster-v-ramke/">Постер в рамке</a>
           <a href="/podarki/magnit-s-foto/">Магнит с фото</a>
@@ -346,7 +396,7 @@
 
     <section class="personal-note"><div class="container note-inner"><svg class="note-star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><p>У каждого есть фотография,<br>в которой <em>чуть больше, чем просто фото.</em></p><a class="button button-primary" href="#constructor">У меня есть такая <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></section>
 
-    <section class="faq-section container" id="questions" aria-labelledby="faq-title"><div><p class="eyebrow">Пара важных деталей</p><h2 id="faq-title">Может быть,<br><em>вы тоже об этом подумали.</em></h2></div><div class="faq-list">
+    <section class="faq-section container" id="questions" aria-labelledby="faq-title"><div><p class="eyebrow">Пара важных деталей</p><h2 id="faq-title">Вопросы <em>о заказе</em></h2></div><div class="faq-list">
       <details><summary>Можно сделать несколько подарков из одного фото?<span aria-hidden="true">+</span></summary><p>Да. Создайте одну иллюстрацию и добавьте в корзину, например, постер в рамке. С тем же рисунком выберите магнит, а затем брелок. Для каждого подарка можно изменить надпись и год без повторной генерации. Перед добавлением в корзину проверьте, как выглядит рисунок на каждом изделии.</p></details>
       <details><summary>Какое фото лучше подойдёт?<span aria-hidden="true">+</span></summary><p>Выбирайте чёткий снимок, на котором хорошо видны важные для вас люди и детали. Особенно выразительно смотрятся фотографии с историей: путешествие, семейный день, любимое место. В конструкторе принимаются JPG, PNG и WebP до 15 МБ.</p></details>
       <details><summary>Все изображения будут в одном стиле?<span aria-hidden="true">+</span></summary><p>Да. Основа — мягкая живописная иллюстрация с неровными краями мазков на фактурном светлом фоне, как на примерах на сайте. Будущие варианты будут различаться композицией и деталями внутри этого стиля.</p></details>
