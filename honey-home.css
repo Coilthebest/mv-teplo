@@ -143,3 +143,8 @@
   .honey-card .collection-price { font-size:18px; }
   .honey-card .collection-price span { font-size:13px; line-height:1.35; }
 }
+@media(max-width:420px) {
+  /* Let the native file chooser shrink within the review form on small phones. */
+  .feedback-section .feedback-form, .feedback-section .review-upload { grid-template-columns:minmax(0,1fr); }
+  .feedback-section .review-upload input[type="file"] { width:100%; min-width:0; }
+}
