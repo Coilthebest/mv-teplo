@@ -86,40 +86,22 @@
     .examples-jump{display:inline-flex;align-items:center;gap:.8rem;min-height:44px;padding:5px 15px;margin:0 0 15px;border:1px solid #b68d63;border-radius:5px;background:#fff8eb;color:#62351f;font-size:14px;text-decoration:none}
     .examples-jump:hover,.examples-jump:focus-visible{background:#f4e3c9}
     .collection-image .work-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .gift-catalog-jump,.gift-cost-link,#gift-budgets a{color:#71421f;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+    .gift-catalog-jump{color:#71421f;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
     .gift-catalog-jump{display:inline-flex;align-items:center;gap:.45em;min-height:44px;font-weight:600}
     .hero .hero-description{margin-bottom:10px}
-    .gift-catalog-jump:hover,.gift-cost-link:hover,#gift-budgets a:hover{color:#482c20;text-decoration-thickness:2px}
-    #gift-budgets{margin-top:32px;padding:clamp(20px,3vw,36px);background:#f8ecd8;border-radius:10px;scroll-margin-top:24px}
-    #gift-budgets-title{font:normal clamp(26px,3vw,38px)/1.15 var(--serif);margin:0}
-    .gift-estimates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:26px 0 20px}
-    .gift-estimates>div{display:flex;flex-direction:column;align-items:start;border-top:1px solid #dcbf98;padding-top:16px}
-    .gift-estimates dt{font:normal 21px/1.3 var(--serif)}
-    .gift-estimates dd{font:normal 15px/1.55 var(--sans);color:#674d37;margin:10px 0 18px}
-    .gift-estimates .gift-total{font-weight:650;font-size:21px;color:#482c20;margin:auto 0 0}
-    .gift-total small{display:block;color:#734925;font-size:13px;font-weight:500}
-    #gift-budgets>p{font-size:14px;line-height:1.55;color:#674d37;margin:0}
-    @media(max-width:1000px){.gift-estimates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .gift-catalog-jump:hover{color:#482c20;text-decoration-thickness:2px}
     @media(max-width:680px){
       #collection .section-aside{display:block;margin:10px 0 0;font-size:14px}
       #collection .section-aside br{display:none}
       #collection .section-heading{display:block}
       .hero .hero-description{margin-bottom:2px}
     }
-    @media(max-width:580px){
-      .gift-estimates{grid-template-columns:1fr;gap:14px;margin:18px 0}
-      .gift-estimates>div{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding-top:14px}
-      .gift-estimates dt{font-size:19px}
-      .gift-estimates dd{margin:6px 0 0;grid-column:1/-1;font-size:14px}
-      .gift-estimates .gift-total{grid-column:2;grid-row:1;text-align:right;font-size:17px;margin:0}
-      .gift-total small{font-size:12px}
-    }
     .product-details-nav{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:#765a43}
     .product-details-nav p{margin-bottom:12px;font-size:16px;color:#62351f}
     .product-details-links{display:flex;flex-wrap:wrap;gap:12px 24px}
     .product-details-links a{text-decoration:underline;text-underline-offset:4px;min-height:30px;display:inline-flex;align-items:center}
   </style>
-  <link rel="stylesheet" href="honey-home.css?v=3">
+  <link rel="stylesheet" href="honey-home.css?v=4">
   <script src="honey-home.js?v=1" defer></script>
 </head>
 <body>
@@ -209,7 +191,6 @@
       </div>
       <a class="digital-offer" href="#constructor" data-choose-product="digital"><span class="digital-symbol" aria-hidden="true">↧</span><div><h3>Электронная иллюстрация в HD</h3><p>Можно заказать отдельно. При покупке изделия HD-копия его иллюстрации идёт в подарок.</p></div><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <p class="collection-note">На макетах показаны примеры оформления. Арт-гирлянду и электронную иллюстрацию можно заказать по одной. Если в заказе нет гирлянды, для печати выберите от трёх изделий в любом сочетании.</p>
-      <a href="#gift-budgets" class="gift-cost-link">Сравнить стоимость заказов</a>
     </section>
 
     <aside class="delivery-banner" aria-label="Условия доставки">
@@ -383,25 +364,7 @@
       </div>
     </section>
 
-    <div class="container honey-costs">
-      <section id="gift-budgets" aria-labelledby="gift-budgets-title">
-        <h3 id="gift-budgets-title">Сколько стоит подарок?</h3>
-        <dl class="gift-estimates">
-          <div><dt><a href="/podarki/illyustratsiya-po-foto/">Иллюстрация в HD</a></dt>
-            <dd>Для поздравления в мессенджере. Один файл без доставки.</dd>
-            <dd class="gift-total" data-estimate="file">499 ₽</dd></div>
-          <div><dt><a href="/podarki/art-girlyanda/">Гирлянда из 5 фото</a></dt>
-            <dd>Пять моментов вашей истории в белых рамках на прищепках.</dd>
-            <dd class="gift-total" data-estimate="garland">890 ₽</dd></div>
-          <div><dt><a href="/podarki/foto-bez-ramki/">Три карточки</a></dt>
-            <dd>Три снимка из поездки на матовой бумаге, по 10 × 15 см каждый.</dd>
-            <dd class="gift-total" data-estimate="cards">1 140 ₽</dd></div>
-          <div><dt>Семейный набор</dt>
-            <dd><a href="/podarki/poster-v-ramke/">Постер в рамке</a>, <a href="/podarki/magnit-s-foto/">магнит 6 × 9 см</a> и <a href="/podarki/brelok-s-foto/">брелок</a>.</dd>
-            <dd class="gift-total" data-estimate="trio">1 782 ₽<small>со скидкой 10%</small></dd></div>
-        </dl>
-        <p>Цены указаны без промокода. Обычная упаковка включена. Срок и стоимость доставки появятся в корзине после выбора пункта выдачи.</p>
-      </section>
+    <div class="container honey-details">
       <nav class="product-details-nav" aria-label="Подробнее о подарках">
         <p>Размеры, материалы и советы по выбору фото</p>
         <div class="product-details-links">
