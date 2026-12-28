@@ -80,6 +80,8 @@
   align-items:stretch; gap:var(--gap); overflow-x:auto; scroll-snap-type:x mandatory;
   scrollbar-width:thin; scrollbar-color:#c49d7880 transparent; padding-bottom:12px;
 }
+/* The old full-width garland rule in garland.css would place it before the poster. */
+#gift-rail #garland-example { grid-column:auto !important; }
 .honey-card { display:block; min-width:0; scroll-snap-align:start; border-radius:11px; }
 .honey-card:focus-visible { outline-offset:-2px; }
 .honey-thumb { border-radius:11px; overflow:hidden; background:#edd2ab; aspect-ratio:1.08; }
