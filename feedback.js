@@ -52,7 +52,7 @@
       const stars=element('p','★'.repeat(post.rating)+'☆'.repeat(5-post.rating),'rating-stars');
       stars.setAttribute('aria-label',post.rating+' из 5');article.append(stars);
     }
-    if(post.email)article.append(element('p',post.email,'feedback-author-email'));
+    if(auth && post.email)article.append(element('p',post.email,'feedback-author-email'));
     const time=element('time',dateFormat.format(new Date(post.date)));time.dateTime=post.date;article.append(time,element('p',post.text));
     if(post.photoId){const button=element('button','Фото подарка','review-photo');button.type='button';button.dataset.photoId=post.photoId;
       button.setAttribute('aria-label','Увеличить фото подарка');if(auth)credentials.set(button,auth);article.append(button);photos.observe(button);}
@@ -112,12 +112,26 @@
     const list=document.querySelector('#feedback-list'),more=document.querySelector('#feedback-more');
     let posts=[];
     const questionsPanel=document.querySelector('#customer-questions');
-    questionsPanel.addEventListener('toggle',()=>{questionsPanel.querySelector('.question-summary-action').textContent=questionsPanel.open?'Скрыть вопросы −':'Открыть вопросы +';});
-    const measure=()=>{const [first,second]=list.children;if(second){const height=first.getBoundingClientRect().height+second.getBoundingClientRect().height+parseFloat(getComputedStyle(list).rowGap);list.style.setProperty('--two-reviews',height+'px');}};
-    const observer=new ResizeObserver(measure);
-    function watch(){observer.disconnect();for(const node of [...list.children].slice(0,2))observer.observe(node);measure();}
-    list.setAttribute('tabindex','0');list.setAttribute('role','region');list.setAttribute('aria-label','Отзывы покупателей, список с прокруткой');
-    list.querySelectorAll('[data-photo-id]').forEach(node=>photos.observe(node));watch();
+    questionsPanel.addEventListener('toggle',()=>{questionsPanel.querySelector('.question-summary-action').textContent=questionsPanel.open?'Свернуть −':'Задать вопрос +';});
+    let expanded = false;
+    function showReviews() {
+      const entries = Array.from(list.children);
+      entries.forEach((card, i) => { card.hidden = !expanded && i >= 2; });
+      more.hidden = entries.length <= 2;
+      more.textContent = expanded ? 'Свернуть отзывы' : 'Показать ещё';
+      more.setAttribute('aria-expanded', String(expanded));
+    }
+    more.setAttribute('aria-controls', 'feedback-list');
+    more.addEventListener('click', () => {
+      expanded = !expanded;
+      showReviews();
+      if (!expanded) list.scrollIntoView({block:'nearest'});
+      else {
+        const firstNew = list.children[2];
+        if (firstNew) { firstNew.tabIndex = -1; firstNew.focus({preventScroll:true}); firstNew.scrollIntoView({block:'nearest'}); }
+      }
+    });
+    list.querySelectorAll('[data-photo-id]').forEach(node=>photos.observe(node));showReviews();
     try{
       const result=await request('feedback');
       posts=(result.items||[]).filter(p=>p.type!=='question');
@@ -126,7 +140,7 @@
       document.querySelector('#feedback-empty').textContent='Поделитесь впечатлениями — ваш отзыв может стать первым.';
       document.querySelector('#questions-empty').hidden=questions.length>0;
       document.querySelector('#questions-list').replaceChildren(...questions.map(card));
-      list.replaceChildren(...posts.map(post=>card(post)));watch();more.hidden=true;
+      list.replaceChildren(...posts.map(post=>card(post)));showReviews();
       const rated=posts.filter(p=>p.type==='review'&&p.verified&&Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5);
       const average=rated.length?rated.reduce((sum,p)=>sum+p.rating,0)/rated.length:0;
       document.querySelector('#feedback-average').textContent=rated.length?average.toFixed(1).replace('.',','):'—';

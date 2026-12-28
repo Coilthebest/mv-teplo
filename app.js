@@ -157,7 +157,7 @@
     state.sourceHash = null;
     state.illustration = null; state.illustrationFile = null; state.sealedArtwork = null; state.shirtPrint = null; state.job = null; state.legacy = false;
     clearTimeout(draftTimer); storyId = null; photoHash = null; $('#ai-retry').hidden = true;
-    aiStatus(aiConfig.ready ? 'Загрузите фото — создадим одну иллюстрацию. Надпись и год можно менять без повторной обработки.' : 'Создание иллюстраций временно недоступно. Попробуйте позже.');
+    aiStatus(aiConfig.ready ? '' : 'Создание иллюстраций временно недоступно. Попробуйте позже.');
     $('#photo-input').value = '';
     setStatus('');
   }
@@ -299,7 +299,11 @@
     $('#product-format').replaceChildren(...formats.map((text) => {
       const option = document.createElement('option');
       option.value = text;
-      option.textContent = key === 'magnet' || key === 'garland' || (key === 'paper' && state.material === 'matte') ? `${key === 'garland' ? text + ' иллюстраций' : text} — ${TeploPricing.money(TeploPricing.unitPrice({ product: key, material: state.material, format: text }))}` : text;
+      // Only shorten the display label. Pricing, saved drafts and orders use the original value.
+      const label = key === 'magnet' ? text.replace(' (рекомендуем)', '') : key === 'garland' ? text + ' иллюстраций' : text.replace('10 × 15 см (формат открытки)', 'Открытка 10 × 15 см');
+      option.textContent = key === 'magnet' || key === 'garland' || (key === 'paper' && state.material === 'matte')
+        ? label + ' — ' + TeploPricing.money(TeploPricing.unitPrice({ product: key, material: state.material, format: text }))
+        : label;
       return option;
     }));
     $('#product-format').value = key === 'tshirt' ? state.shirtSize : key === 'garland' ? garland.format : products[key].defaultFormat || formats[0];
@@ -516,6 +520,7 @@
     } else if (!state.job || !aiConfig.ready) {
       $('#ai-retry').hidden = false;
       $('#ai-retry').textContent = state.job ? 'Продолжить ожидание' : 'Создать иллюстрацию';
+      if (aiConfig.ready) aiStatus('Фото загружено. Можно создать иллюстрацию.');
     }
     state.shirtColor = tshirtColors[saved.shirtColor] ? saved.shirtColor : 'white';
     state.layouts = {};
@@ -695,6 +700,7 @@
     } catch (error) {
       // The API also uses 429 for concurrent requests. Only offer a pack for the daily limit.
       dailyLimit = /бесплатные генерации/i.test(error.message) && /00:00/.test(error.message);
+      if (dailyLimit) window.TeploGeneration?.noteDailyLimit?.();
       if (!error.network && !error.keepJob && error.code !== 'image_no_output') state.job = null;
       await persistDraft();
       aiStatus(error.message + (error.requestId ? ` Код обращения: ${error.requestId}` : ''), true);
@@ -954,7 +960,7 @@
       state.illustration = null; state.illustrationFile = null; state.sealedArtwork = null; state.shirtPrint = null; state.job = null; state.legacy = false;
       $('#ai-retry').textContent = 'Создать иллюстрацию';
       $('#ai-retry').hidden = slot === null;
-      setStatus(`${file.name} · оригинал загружен.`);
+      setStatus('');
       updatePreviewMode();
       updateCaption();
       if (slot !== null) {
@@ -1018,16 +1024,13 @@
     if (isDigital) $('#item-quantity').value = 1;
     $('#item-quantity').disabled = isDigital;
     $('#selected-price').textContent = P.money(price);
-    $('#magnet-upload-note').hidden = state.product !== 'magnet';
-    if (state.product === 'magnet') $('#magnet-upload-price').textContent = P.money(price);
     $('#physical-minimum-note').hidden = isDigital || state.product === 'garland';
     const quantity = P.quantity($('#item-quantity').value);
     $('#preview-price').textContent = P.money(price * quantity);
     $('#preview-total').hidden = quantity <= 1;
     $('#digital-help').hidden = !isDigital;
     const action = state.editingCartId ? 'Обновить в корзине' : 'Добавить в корзину';
-    const quality = state.product === 'magnet' ? ' · ' + P.names.magnet : '';
-    $('#add-to-cart').textContent = action + quality;
+    $('#add-to-cart').textContent = action;
     $('#cancel-cart-edit').hidden = !state.editingCartId;
     $('#add-to-cart').disabled = savingCart || state.generating || !canOrderProduct();
   }
@@ -1312,8 +1315,9 @@
     updatePreviewMode();
     updateCaption();
     aiConfig = await AI.config();
-    $('#ai-badge').textContent = aiConfig.ready ? 'Иллюстрация из вашего фото' : 'Обработка фото временно недоступна';
-    aiStatus(aiConfig.ready ? 'Загрузите фото — создадим одну иллюстрацию. Название и год меняются без новой обработки.' : 'Создание иллюстраций временно недоступно. Попробуйте позже.');
+    $('#ai-badge').closest('.demo-badge').hidden = aiConfig.ready;
+    $('#ai-badge').textContent = aiConfig.ready ? '' : 'Обработка временно недоступна';
+    aiStatus(aiConfig.ready ? '' : 'Создание иллюстраций временно недоступно. Попробуйте позже.');
     const records = await Promise.all(slots.map((_, index) => AI.draft('get', null, index)));
     records.forEach((saved, index) => {
       if (saved?.sourceFile instanceof Blob) {

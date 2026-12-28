@@ -8,6 +8,7 @@ test('initial HTML includes all published cards; rating uses all verified review
  const items=Array.from({length:6},(_,i)=>post(i+1,{rating:i===0?1:5}));
  items.push(post(7,{type:'suggestion',rating:1}),post(8,{verified:false,rating:1}));
  const result=render(items);assert.equal(result.ratingCount,6);assert.match(result.html,/>4,3<\/strong>/);
+ assert.doesNotMatch(result.html,/feedback-author-email|@example\.com/);
  assert.equal((result.html.match(/class="feedback-entry"/g)||[]).length,8);assert.match(result.html,/Текст 8/);assert.match(result.html,/Текст 1<\/p>/);
 });
 test('escapes user text and replies; unmasked addresses and private data are not published',()=>{

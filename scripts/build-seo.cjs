@@ -10,7 +10,15 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const url = p => `${origin}/podarki/${p.slug}/`;
 const links = current => products.filter(p => p !== current).map(p => `<a href="/podarki/${p.slug}/">${esc(p.short)}</a>`).join('\n');
-const logo = '<svg viewBox="112 372 1030 740" role="img" aria-label="Teplo — мастерская воспоминаний"><image href="/assets/teplo-photo-garland.png" width="1254" height="1254"/></svg>';
+// Reuse the home page's logo and navigation, pointing back to the live shop.
+const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const masthead = home.match(/<header class="honey-header">[\s\S]*?<\/header>/)?.[0];
+if (!masthead) throw Error('Missing shop header');
+const header = masthead.replaceAll('href="assets/', 'href="/assets/')
+  .replaceAll('href="#', 'href="/#').replace('href="/#"', 'href="/"')
+  .replace(/<button [^>]*class="honey-bag"[^>]*>([\s\S]*?)<b data-cart-count>[\s\S]*?<\/button>/,
+    '<a class="honey-bag" href="/#cart-dialog" aria-label="Корзина">$1</a>');
+if (header.includes('data-open-cart')) throw Error('Missing product page cart link');
 // Build links to the same product and size options as the workshop.
 function orderUrl(p, format = p.format) {
   const params = new URLSearchParams({product:p.product});
@@ -64,15 +72,15 @@ for (const p of products) {
 <meta property="og:image" content="${origin}/assets/${p.image}"><meta property="og:image:alt" content="${esc(p.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png?v=teplo2" sizes="120x120" type="image/png"><link rel="icon" href="/favicon.ico?v=teplo2" sizes="16x16 32x32 48x48" type="image/x-icon">
-<link rel="stylesheet" href="/catalog.css?v=seo1"><script type="application/ld+json">${json(schema)}</script>
+<link rel="stylesheet" href="/catalog.css?v=shop5"><link rel="stylesheet" href="/honey-home.css?v=shop5"><script defer src="/honey-home.js?v=shop5"></script><script type="application/ld+json">${json(schema)}</script>
 </head><body>
 <a class="skip" href="#product">Перейти к подарку</a>
-<header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Teplo — на главную">${logo}</a><nav class="site-nav" aria-label="Основная навигация"><a href="/#collection">Все подарки</a><a href="/#feedback">Отзывы</a><a href="/#questions">Вопросы</a></nav></div></header>
+${header}
 <main id="product" class="wrap">
 <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">MV Тепло</a><span aria-hidden="true">/</span><a href="/#collection">Подарки</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.short)}</span></nav>
 <section class="product-hero" aria-labelledby="product-title">
 <figure class="product-photo ${p.product === 'digital' ? 'is-digital' : p.product === 'garland' ? 'is-garland' : ''}"><img src="/assets/${p.image}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" fetchpriority="high"><figcaption>Пример оформления. В вашем подарке будет ваша история.</figcaption></figure>
-<div class="product-info"><p class="eyebrow">Teplo · мастерская воспоминаний</p><h1 id="product-title">${esc(p.name)}</h1><p class="lead">${esc(p.lead)}</p><ul class="specs">${p.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><div class="prices">${priceHtml}</div>${p.product === 'digital' ? '' : '<p class="purchase-note">' + (p.product === 'garland' ? 'Можно заказать одну гирлянду.' : 'Заказ от 3 изделий — одинаковых или разных. С арт-гирляндой можно меньше.') + '</p>'}<a class="button" href="${esc(order)}">${p.product === 'garland' ? 'Собрать свою гирлянду' : 'Создать свой подарок'}</a><p class="purchase-note">${p.product === 'digital' ? 'Можно заказать отдельно, без физических изделий.' : 'HD-копия иллюстрации — в подарок. '}<a href="#delivery">${p.product === 'digital' ? 'Как получить файл' : 'Условия заказа и доставки'}</a></p></div>
+<div class="product-info"><h1 id="product-title">${esc(p.name)}</h1><div class="prices">${priceHtml}</div>${p.product === 'digital' ? '' : '<p class="purchase-note">' + (p.product === 'garland' ? 'Можно заказать одну гирлянду.' : 'Заказ от 3 изделий — одинаковых или разных. С арт-гирляндой можно меньше.') + '</p>'}<a class="button" href="${esc(order)}">${p.product === 'garland' ? 'Собрать свою гирлянду' : 'Создать свой подарок'}</a><p class="lead">${esc(p.lead)}</p><ul class="specs">${p.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="purchase-note">${p.product === 'digital' ? 'Можно заказать отдельно, без физических изделий.' : 'HD-копия иллюстрации — в подарок. '}<a href="#delivery">${p.product === 'digital' ? 'Как получить файл' : 'Условия заказа и доставки'}</a></p></div>
 </section>
 <section class="story" aria-labelledby="story-title"><h2 id="story-title">${esc(p.heading)}</h2><div class="prose">${p.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section>
 </main>

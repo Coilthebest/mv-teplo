@@ -72,7 +72,7 @@
     const credits = !!window.TeploGeneration?.inCart;
     const count = giftQty + Number(credits);
     $('#credit-box').hidden = !credits;
-    $('#add-credits').hidden = credits || !window.TeploGeneration?.saleEnabled;
+    $('#add-credits').hidden = credits || !window.TeploGeneration?.saleEnabled || !window.TeploGeneration?.atDailyLimit;
     $('#credit-separate').hidden = !giftQty;
     $('.cart-grand-total dt').textContent = credits ? 'Итого за подарки' : 'Итого';
     document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = count; });

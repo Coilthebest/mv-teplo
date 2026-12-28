@@ -9,16 +9,13 @@ function publishedItems(data) {
     type:p.type,name:bounded(p.name,50),text:bounded(p.text,1000),date:new Date(p.date).toISOString(),
     photoId:p.type==='review'&&/^[a-f0-9-]{36}$/.test(p.photoId||'')?p.photoId:null,
     reply:bounded(p.reply,2000),
-    // Never put an unmasked address into the build output, even if the API regresses.
-    email:typeof p.email==='string'&&p.email.length<=254&&/^[^@*]*\*{5}[^@*]*@[^@\s]+$/.test(p.email)?p.email:'',
     verified:p.verified===true,rating:Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5?p.rating:null
   })).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function card(p) {
   const stars=p.type==='review'&&p.rating ? `<p class="rating-stars" aria-label="${p.rating} из 5">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</p>` : '';
-  const email=p.email?`<p class="feedback-author-email">${escape(p.email)}</p>`:'';
   const reply=p.reply?`<div class="feedback-reply"><strong>Ответ Teplo</strong><p>${escape(p.reply)}</p></div>`:'';
-  return `<article class="feedback-entry"><h3>${names[p.type]} · ${escape(p.name||'Гость')}</h3>${stars}${email}<time datetime="${p.date}">${escape(dates.format(new Date(p.date)))}</time><p>${escape(p.text)}</p>${p.photoId?`<button type="button" class="review-photo" data-photo-id="${p.photoId}" aria-label="Увеличить фото подарка">Фото подарка</button>`:''}${reply}</article>`;
+  return `<article class="feedback-entry"><h3>${names[p.type]} · ${escape(p.name||'Гость')}</h3>${stars}<time datetime="${p.date}">${escape(dates.format(new Date(p.date)))}</time><p>${escape(p.text)}</p>${p.photoId?`<button type="button" class="review-photo" data-photo-id="${p.photoId}" aria-label="Увеличить фото подарка">Фото подарка</button>`:''}${reply}</article>`;
 }
 function replaceBlock(html,name,content) {
   const start=`<!-- feedback:${name}:start -->`,end=`<!-- feedback:${name}:end -->`;

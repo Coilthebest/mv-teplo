@@ -36,7 +36,19 @@
     }
     throw Error('Повторите проверку перед генерацией.');
   }
+  // This flag controls the offer only. The server decides the generation allowance.
+  const dayInMoscow = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+  const limitKey = 'teplo-daily-limit-day';
+  let limitDay;
+  try { limitDay = sessionStorage.getItem(limitKey); } catch {}
+  function noteDailyLimit() {
+    limitDay = dayInMoscow();
+    try { sessionStorage.setItem(limitKey, limitDay); } catch {}
+    document.dispatchEvent(new Event('teplo:credits-changed'));
+  }
   window.TeploGeneration = {
+    noteDailyLimit,
+    get atDailyLimit() { return limitDay === dayInMoscow(); },
     proof, openCreditCart,
     get saleEnabled() { return saleEnabled; },
     get inCart() { return saleEnabled && selected; }
@@ -147,7 +159,7 @@
   link.onclick = $('#add-credits').onclick = openCreditCart;
   remove.onclick = () => {
     removePack();
-    window.TeploCart.ready.then(() => $('#add-credits').focus({preventScroll:true}));
+    window.TeploCart.ready.then(() => ($('#add-credits').hidden ? $('#close-cart') : $('#add-credits')).focus({preventScroll:true}));
   };
   buy.onclick = async () => {
     if (!saleEnabled || !selected || buy.disabled) return;
