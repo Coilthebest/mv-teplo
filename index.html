@@ -119,56 +119,107 @@
     .product-details-links{display:flex;flex-wrap:wrap;gap:12px 24px}
     .product-details-links a{text-decoration:underline;text-underline-offset:4px;min-height:30px;display:inline-flex;align-items:center}
   </style>
+  <link rel="stylesheet" href="honey-home.css?v=1">
+  <script src="honey-home.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#constructor">Перейти к конструктору</a>
-  <aside class="delivery-banner" aria-label="Условия доставки">
-    <div class="container delivery-banner-inner">
-      <svg class="delivery-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h17v15H3Zm17 6h5l4 5v4h-9M3 13h8m-8 4h5"/><circle cx="9" cy="24" r="3"/><circle cx="24" cy="24" r="3"/></svg>
-      <div class="delivery-copy"><p><strong>Бесплатная доставка по России</strong> <span>2–4 дня</span></p> <small>кроме дальневосточных регионов</small></div>
-    </div>
-  </aside>
-  <header class="header">
-    <div class="container nav-row">
-      <a class="brand" href="#" aria-label="Teplo — на главную"><svg class="brand-logo" viewBox="112 372 1030 740" role="img" aria-labelledby="teplo-header-logo"><title id="teplo-header-logo">Teplo — мастерская воспоминаний</title><image href="assets/teplo-photo-garland.png" width="1254" height="1254"/></svg></a>
-      <nav class="desktop-nav" aria-label="Основная навигация">
-        <a href="#story">Превращение</a><a href="#collection">Подарки и цены</a><a href="#questions">Вопросы</a>
+  <header class="honey-header">
+    <div class="honey-bar">
+      <a class="honey-brand" href="#" aria-label="Teplo — на главную">
+        <svg viewBox="0 0 1024 576" aria-hidden="true">
+          <svg x="0" y="0" width="1024" height="358" viewBox="115 367 1024 358">
+            <image href="assets/teplo-photo-garland.png" width="1254" height="1254"/>
+          </svg>
+          <svg x="0" y="350" width="1024" height="226" viewBox="115 873 1024 226">
+            <image href="assets/teplo-photo-garland.png" width="1254" height="1254"/>
+          </svg>
+        </svg>
+      </a>
+      <nav class="honey-links" aria-label="Основная навигация">
+        <a href="#collection">Подарки</a>
+        <a href="#how">Как это работает</a>
+        <a href="#feedback">Отзывы</a>
       </nav>
-      <a class="nav-cta" href="#constructor">Создать свой <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <button type="button" class="cart-toggle" data-open-cart aria-haspopup="dialog" aria-controls="cart-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4ZM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Корзина</span><b data-cart-count>0</b></button>
+      <button type="button" class="honey-bag" data-open-cart aria-haspopup="dialog" aria-controls="cart-dialog" aria-label="Корзина">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 7.5h14.8l1.2 12.1a1.6 1.6 0 0 1-1.6 1.8H5a1.6 1.6 0 0 1-1.6-1.8ZM8.1 9V6.6a3.9 3.9 0 0 1 7.8 0V9"/></svg>
+        <span>Корзина</span><b data-cart-count>0</b>
+      </button>
+      <details class="honey-menu">
+        <summary aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></summary>
+        <nav aria-label="Меню на телефоне">
+          <a href="#collection">Подарки и цены</a>
+          <a href="#how">Как это работает</a>
+          <a href="#constructor">Создать подарок</a>
+          <a href="#feedback">Отзывы</a>
+          <a href="#questions">Вопросы</a>
+        </nav>
+      </details>
     </div>
   </header>
 
   <main>
-    <section class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><svg class="little-star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg> MV Тепло · мастерская воспоминаний</p>
-        <h1 id="hero-title">Подарки по фото,<br>которые хочется<br><em>оставить рядом.</em></h1>
-        <p class="hero-description">Сделаем из вашего снимка иллюстрацию. Примерьте её на постер, магнит или футболку и добавьте свои слова.<br>
-          <a class="gift-catalog-jump" href="#collection">Смотреть подарки и цены <span aria-hidden="true">↓</span></a>
-        </p>
+    <section class="honey-hero" aria-labelledby="hero-title">
+      <div class="honey-intro">
+        <p class="honey-kicker">Мастерская воспоминаний</p>
+        <h1 id="hero-title">Подарки по фото<br><em>с теплом</em></h1>
+        <p class="honey-lead">Превратим ваш снимок<br> в иллюстрацию с личной надписью.</p>
       </div>
-      <div class="hero-art" aria-label="Примеры рисованных подарков по фотографии">
-        <div class="hero-note"><span>тот самый день,<br> только навсегда</span></div>
-        <div class="hero-art-visual">
-          <span class="hero-arc" aria-hidden="true"></span>
-          <div class="hero-frame"><img src="assets/couple-art.webp" width="1086" height="1448" fetchpriority="high" alt="Постер в рамке с иллюстрацией по свадебной фотографии у шатра"></div>
-          <div class="hero-magnet"><img src="assets/hero-devichnik-art.webp" width="1086" height="1448" alt="Магнит с иллюстрацией трёх подруг на девичнике у моря"></div>
-          <div class="hero-seal occasion-seal" aria-label="На свадьбу, день рождения, Новый год и просто на память">
-            <b>На свадьбу,<br>день рождения,<br>Новый год<br>и просто<br>на память</b>
-          </div>
-        </div>
-        <p class="hero-occasions">Свадьба <span aria-hidden="true">·</span> День рождения <span aria-hidden="true">·</span> Новый год <em>И просто на память</em></p>
-        <p class="hero-art-caption">Идеальный подарок для родных и близких <em>по цене ужина в кафе</em></p>
-      </div>
-      <div class="hero-actions-wrap">
-        <div class="hero-review-actions"><a class="button button-primary" href="#constructor">Создать свой подарок <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-          <a class="reviews-jump" href="#feedback"><span aria-hidden="true">☆</span><span class="hero-review-label"><span class="hero-desktop-text">Отзывы</span><span class="hero-phone-text">Читать отзывы</span></span><span class="hero-phone-text hero-review-arrow" aria-hidden="true">›</span></a></div>
-        <div class="hero-footnote"><span class="tiny-picture" aria-hidden="true">▧</span> Ваше фото. Ваша надпись. Ваш особенный момент.</div>
-      </div>
+      <picture class="honey-display">
+        <source media="(max-width: 720px)" srcset="assets/honey-mobile.webp" width="1125" height="1002">
+        <img src="assets/honey-wide.webp" width="2256" height="1152" fetchpriority="high" alt="Фото пары у шатра, постер по этому снимку в дубовой рамке и магнит «Девичник»">
+      </picture>
+      <a class="honey-start" href="#constructor">Создать подарок
+        <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10h25m-8-8 8 8-8 8"/></svg>
+      </a>
     </section>
 
-    <section class="steps-strip" aria-label="Как это работает">
+    <section class="honey-catalog" id="collection" aria-labelledby="collection-title">
+      <div class="honey-heading">
+        <h2 id="collection-title">Выберите подарок</h2>
+        <div class="honey-controls" hidden>
+          <button type="button" data-gift-slide="-1" aria-controls="gift-rail" aria-label="Предыдущие подарки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <button type="button" data-gift-slide="1" aria-controls="gift-rail" aria-label="Следующие подарки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div id="gift-rail" tabindex="0" role="group" aria-label="Подарки и цены">
+        <a class="honey-card" href="#constructor" data-choose-product="frame"><div class="honey-thumb"><img decoding="async" src="assets/honey-frame.webp" alt="Иллюстрация «Каспийское море» в белой рамке" loading="lazy"></div><div class="honey-name"><h3>Постер в рамке</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Для дома, в который хочется возвращаться</p><div class="collection-price">760 ₽ <span>10 × 15 см</span></div></a>
+        <a class="honey-card" href="#constructor" data-choose-product="magnet"><div class="honey-thumb"><img decoding="async" src="assets/honey-mags.webp" alt="Три магнита разных форматов с иллюстрациями Гусь-Железный, День рождения Лии и Albert &amp; Sofia" loading="lazy"></div><div class="honey-name"><h3>Магнит акриловый <em class="premium">(Premium)</em></h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Маленькое «а помнишь?» каждый день</p><div class="collection-price">570 ₽ <span>6 × 9 см · заказ от 3 изделий</span></div></a>
+        <a class="honey-card" href="#constructor" data-choose-product="keychain" data-choose-format="Акриловый · 40 × 56 мм">
+            <div class="honey-thumb"><img decoding="async" src="assets/honey-key.webp" alt="Акриловый брелок «Новый год в Царицыно», 40 × 56 мм" loading="lazy"></div>
+            <div class="honey-name"><h3>Брелок</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Самое близкое — всегда с собой</p><div class="collection-price">650 ₽ <span>40 × 56 мм</span></div>
+          </a>
+        <a class="honey-card" href="#constructor" data-choose-product="tshirt"><div class="honey-thumb">
+          <img decoding="async" src="assets/catalog-shirt.webp" alt="Белая футболка с принтом «Эверест 2023»" loading="lazy"></div><div class="honey-name"><h3>Футболка</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Любимая история — в вашем стиле</p><div class="collection-price">2 870 ₽ <span>XS–XXL · 5 цветов</span></div></a>
+        <a class="honey-card" href="#constructor" data-choose-product="paper" data-choose-material="sticker"><div class="honey-thumb">
+          <img decoding="async" src="assets/catalog-wine.webp" alt="Винная бутылка с наклейкой Teplo с иллюстрацией пары под шатром" loading="lazy"></div><div class="honey-name"><h3>Наклейка</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Ваша история на бутылке для особенного вечера</p><div class="collection-price">350 ₽ <span>10 × 15 см</span></div></a>
+        <a class="honey-card" href="#constructor" data-choose-product="paper" data-choose-material="matte">
+          <div class="honey-thumb"><img decoding="async" src="assets/catalog-matte.webp" alt="Матовая карточка «Сочи»" loading="lazy"></div>
+          <div class="honey-name"><h3>Матовая карточка</h3></div>
+          <p>Печать на матовой бумаге</p>
+          <div class="collection-price">380 ₽ <span>10 × 15 см</span> · 580 ₽ <span>формат открытки</span></div>
+        </a>
+        <a class="honey-card" id="garland-example" href="#constructor" data-choose-product="garland">
+          <div class="honey-thumb"><img decoding="async" src="assets/catalog-garland.webp" alt="Пять семейных иллюстраций в белых картонных рамках на шнуре с деревянными прищепками" loading="lazy"></div>
+          <div class="honey-name"><h3>Арт-гирлянда воспоминаний</h3></div>
+          <p>Белые картонные рамки на шнуре с деревянными прищепками</p>
+          <div class="collection-price">890 ₽ <span>5 иллюстраций</span></div>
+          <div class="collection-price">1 350 ₽ <span>10 иллюстраций</span></div>
+        </a>
+      </div>
+      <a class="digital-offer" href="#constructor" data-choose-product="digital"><span class="digital-symbol" aria-hidden="true">↧</span><div><h3>Электронная иллюстрация в HD</h3><p>Можно заказать отдельно. При покупке изделия HD-копия его иллюстрации идёт в подарок.</p></div><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <p class="collection-note">На макетах показаны примеры оформления. Арт-гирлянду и электронную иллюстрацию можно заказать по одной. Если в заказе нет гирлянды, для печати выберите от трёх изделий в любом сочетании.</p>
+      <a href="#gift-budgets" class="gift-cost-link">Сравнить стоимость заказов</a>
+    </section>
+
+    <aside class="delivery-banner" aria-label="Условия доставки">
+      <div class="container delivery-banner-inner">
+        <svg class="delivery-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h17v15H3Zm17 6h5l4 5v4h-9M3 13h8m-8 4h5"/><circle cx="9" cy="24" r="3"/><circle cx="24" cy="24" r="3"/></svg>
+        <div class="delivery-copy"><p><strong>Бесплатная доставка по России</strong> <span>2–4 дня</span></p> <small>кроме дальневосточных регионов</small></div>
+      </div>
+    </aside>
+
+    <section id="how" class="steps-strip" aria-label="Как это работает">
       <div class="container steps-grid">
         <div><span class="step-num">01</span><p><b class="story-wide-copy">Одна ваша фотография</b><span class="story-wide-copy">Место, человек или любимый день</span><b class="story-phone-copy">Ваше фото</b><span class="story-phone-copy">Любимый кадр</span></p></div>
         <div><span class="step-num">02</span><p><b class="story-wide-copy">Рисованная история</b><span class="story-wide-copy">Мягкие мазки и ваша надпись</span><b class="story-phone-copy">Иллюстрация</b><span class="story-phone-copy">Мазки и надпись</span></p></div>
@@ -332,35 +383,7 @@
       </div>
     </section>
 
-    <section class="collection-section container" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading"><div><p class="eyebrow">Каталог и цены</p><h2 id="collection-title">Подарки <em>из ваших фотографий</em></h2></div><p class="section-aside">Выберите изделие для своего фото.<br> <a href="#gift-budgets" class="gift-cost-link">Сравнить стоимость заказов</a></p></div>
-      <div class="collection-grid">
-        <a class="collection-card" href="#constructor" data-choose-product="frame"><div class="collection-image collection-frame"><img class="work-photo" src="assets/catalog-caspian-frame.webp" alt="Иллюстрация «Каспийское море» в белой рамке" loading="lazy"></div><div class="collection-title"><h3>Постер в рамке</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Для дома, в который хочется возвращаться</p><div class="collection-price">760 ₽ <span>10 × 15 см</span></div></a>
-        <a class="collection-card" href="#constructor" data-choose-product="magnet"><div class="collection-image collection-magnet"><img class="work-photo" src="assets/magnets.webp" alt="Три магнита разных форматов с иллюстрациями Гусь-Железный, День рождения Лии и Albert &amp; Sofia" loading="lazy"></div><div class="collection-title"><h3>Магнит акриловый <em class="premium">(Premium)</em></h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Маленькое «а помнишь?» каждый день</p><div class="collection-price">570 ₽ <span>6 × 9 см · заказ от 3 изделий</span></div></a>
-          <a class="collection-card" href="#constructor" data-choose-product="keychain" data-choose-format="Акриловый · 40 × 56 мм">
-            <div class="collection-image collection-keychain"><img class="work-photo" src="assets/keychain-tsaritsyno.webp" alt="Акриловый брелок «Новый год в Царицыно», 40 × 56 мм" loading="lazy"></div>
-            <div class="collection-title"><h3>Брелок</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Самое близкое — всегда с собой</p><div class="collection-price">650 ₽ <span>40 × 56 мм</span></div>
-          </a>
-        <a class="collection-card" href="#constructor" data-choose-product="paper" data-choose-material="sticker"><div class="collection-image collection-sticker">
-          <img class="work-photo" src="assets/catalog-wine.webp" alt="Винная бутылка с наклейкой Teplo с иллюстрацией пары под шатром" loading="lazy"></div><div class="collection-title"><h3>Наклейка</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Ваша история на бутылке для особенного вечера</p><div class="collection-price">350 ₽ <span>10 × 15 см</span></div></a>
-        <a class="collection-card" href="#constructor" data-choose-product="tshirt"><div class="collection-image collection-tshirt">
-          <img class="work-photo" src="assets/catalog-shirt.webp" alt="Белая футболка с принтом «Эверест 2023»" loading="lazy"></div><div class="collection-title"><h3>Футболка</h3><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div><p>Любимая история — в вашем стиле</p><div class="collection-price">2 870 ₽ <span>XS–XXL · 5 цветов</span></div></a>
-        <a class="collection-card" href="#constructor" data-choose-product="paper" data-choose-material="matte">
-          <div class="collection-image"><img class="work-photo" src="assets/catalog-matte.webp" alt="Матовая карточка «Сочи»" loading="lazy"></div>
-          <div class="collection-title"><h3>Матовая карточка</h3></div>
-          <p>Печать на матовой бумаге</p>
-          <div class="collection-price">380 ₽ <span>10 × 15 см</span> · 580 ₽ <span>формат открытки</span></div>
-        </a>
-        <a class="collection-card" id="garland-example" href="#constructor" data-choose-product="garland">
-          <div class="collection-image collection-garland"><img class="work-photo" src="assets/catalog-garland.webp" alt="Пять семейных иллюстраций в белых картонных рамках на шнуре с деревянными прищепками" loading="lazy"></div>
-          <div class="collection-title"><h3>Арт-гирлянда воспоминаний</h3></div>
-          <p>Белые картонные рамки на шнуре с деревянными прищепками</p>
-          <div class="collection-price">890 ₽ <span>5 иллюстраций</span></div>
-          <div class="collection-price">1 350 ₽ <span>10 иллюстраций</span></div>
-        </a>
-      </div>
-      <a class="digital-offer" href="#constructor" data-choose-product="digital"><span class="digital-symbol" aria-hidden="true">↧</span><div><h3>Электронная иллюстрация в HD</h3><p>Можно заказать отдельно. При покупке изделия HD-копия его иллюстрации идёт в подарок.</p></div><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <p class="collection-note">На макетах показаны примеры оформления. Арт-гирлянду и электронную иллюстрацию можно заказать по одной. Если в заказе нет гирлянды, для печати выберите от трёх изделий в любом сочетании.</p>
+    <div class="container honey-costs">
       <section id="gift-budgets" aria-labelledby="gift-budgets-title">
         <h3 id="gift-budgets-title">Сколько стоит подарок?</h3>
         <dl class="gift-estimates">
@@ -392,7 +415,7 @@
           <a href="/podarki/illyustratsiya-po-foto/">Электронная иллюстрация HD</a>
         </div>
       </nav>
-    </section>
+    </div>
 
     <section class="personal-note"><div class="container note-inner"><svg class="note-star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><p>У каждого есть фотография,<br>в которой <em>чуть больше, чем просто фото.</em></p><a class="button button-primary" href="#constructor">У меня есть такая <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></section>
 
