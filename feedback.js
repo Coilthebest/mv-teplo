@@ -1,5 +1,16 @@
 'use strict';
 (() => {
+  // The public API already masks the local part. Never fall back to a raw address.
+  function publicReviewEmail(post) {
+    if(post.type!=='review'||post.verified!==true||post.hidden)return '';
+    const email=post.email;
+    return typeof email==='string' && email.length<=254 &&
+      /^[^@*<>\s]*\*{5}[^@*<>\s]*@[^@*<>\s.]+(?:\.[^@*<>\s.]+)+$/u.test(email) ? email : '';
+  }
+  // Use the same validation for the initial HTML and subsequent browser updates.
+  if(typeof module!=='undefined' && module.exports && typeof document==='undefined'){
+    module.exports={publicReviewEmail};return;
+  }
   const endpoint='https://functions.yandexcloud.net/d4e6gbqek4evf54etp5m?route=';
   const names={review:'Отзыв',suggestion:'Предложение',question:'Вопрос'};
   const dateFormat=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeZone:'Europe/Moscow'});
@@ -47,13 +58,22 @@
   }
   function card(post,auth) {
     const article=element('article','','feedback-entry');
-    article.append(element('h3',(names[post.type]||'Сообщение')+' · '+(post.name||'Гость')));
+    const email=auth?'':publicReviewEmail(post);
+    let author=article,details=article;
+    if(email){
+      const head=element('div','','review-head');
+      author=element('div','','review-author');details=element('div','','review-details');
+      head.append(author,details);article.append(head);
+    }
+    author.append(element('h3',(names[post.type]||'Сообщение')+' · '+(post.name||'Гость')));
+    if(email)author.append(element('bdi',email,'feedback-author-email'));
     if(post.type==='review'&&Number.isInteger(post.rating)&&post.rating>=1&&post.rating<=5){
       const stars=element('p','★'.repeat(post.rating)+'☆'.repeat(5-post.rating),'rating-stars');
-      stars.setAttribute('aria-label',post.rating+' из 5');article.append(stars);
+      stars.setAttribute('aria-label',post.rating+' из 5');details.append(stars);
     }
     if(auth && post.email)article.append(element('p',post.email,'feedback-author-email'));
-    const time=element('time',dateFormat.format(new Date(post.date)));time.dateTime=post.date;article.append(time,element('p',post.text));
+    const time=element('time',dateFormat.format(new Date(post.date)));time.dateTime=post.date;details.append(time);
+    article.append(element('p',post.text));
     if(post.photoId){const button=element('button','Фото подарка','review-photo');button.type='button';button.dataset.photoId=post.photoId;
       button.setAttribute('aria-label','Увеличить фото подарка');if(auth)credentials.set(button,auth);article.append(button);photos.observe(button);}
     if(post.reply){const reply=element('div','','feedback-reply');reply.append(element('strong','Ответ Teplo'),element('p',post.reply));article.append(reply);}
@@ -139,7 +159,7 @@
       document.querySelector('#feedback-empty').hidden=posts.length>0;
       document.querySelector('#feedback-empty').textContent='Поделитесь впечатлениями — ваш отзыв может стать первым.';
       document.querySelector('#questions-empty').hidden=questions.length>0;
-      document.querySelector('#questions-list').replaceChildren(...questions.map(card));
+      document.querySelector('#questions-list').replaceChildren(...questions.map(post=>card(post)));
       list.replaceChildren(...posts.map(post=>card(post)));showReviews();
       const rated=posts.filter(p=>p.type==='review'&&p.verified&&Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5);
       const average=rated.length?rated.reduce((sum,p)=>sum+p.rating,0)/rated.length:0;

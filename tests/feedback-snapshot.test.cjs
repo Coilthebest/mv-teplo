@@ -8,8 +8,26 @@ test('initial HTML includes all published cards; rating uses all verified review
  const items=Array.from({length:6},(_,i)=>post(i+1,{rating:i===0?1:5}));
  items.push(post(7,{type:'suggestion',rating:1}),post(8,{verified:false,rating:1}));
  const result=render(items);assert.equal(result.ratingCount,6);assert.match(result.html,/>4,3<\/strong>/);
- assert.doesNotMatch(result.html,/feedback-author-email|@example\.com/);
+ assert.equal((result.html.match(/class="feedback-author-email"/g)||[]).length,6);
  assert.equal((result.html.match(/class="feedback-entry"/g)||[]).length,8);assert.match(result.html,/Текст 8/);assert.match(result.html,/Текст 1<\/p>/);
+});
+test('only verified reviews show the server mask next to the author and rating',()=>{
+ const masked='a*****b@example.com';
+ const html=render([post(1),post(2,{email:'*****@example.com'})]).html;
+ assert.match(html,/Гость 1<\/h3><bdi class="feedback-author-email">a\*{5}b@example\.com<\/bdi>/);
+ assert.ok(html.includes('*****@example.com</bdi>'));
+ assert.equal((html.match(/class="review-details"/g)||[]).length,2);
+ for(const change of [{verified:false},{type:'suggestion'},{type:'question'},{hidden:true}]){
+   assert.ok(!render([post(1,change)]).html.includes(masked));
+ }
+});
+test('malformed or missing masks never render, while the review remains visible',()=>{
+ for(const email of [null,undefined,123,'person@example.com','a****b@example.com','a******b@example.com',
+   '*****@domain','*****@example.com extra','*****@example.com@evil.org','<x>*****@example.com','x'.repeat(250)+'*****@example.com']){
+   const html=render([post(1,{email})]).html;
+   assert.doesNotMatch(html,/feedback-author-email|review-head|@/);
+   assert.match(html,/Текст 1/);
+ }
 });
 test('escapes user text and replies; unmasked addresses and private data are not published',()=>{
  const result=render([post(1,{name:'<script>x</script>',text:'<img src=x onerror=alert(1)>',reply:'Спасибо <3',email:'private@example.com',token:'SECRET'})]);

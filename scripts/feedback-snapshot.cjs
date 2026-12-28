@@ -1,4 +1,5 @@
 'use strict';
+const {publicReviewEmail}=require('../feedback.js');
 const names = {review:'Отзыв',suggestion:'Предложение'};
 const dates = new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeZone:'Europe/Moscow'});
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,14 +9,19 @@ function publishedItems(data) {
   return data.items.filter(p=>p&&Object.hasOwn(names,p.type)&&!p.hidden&&Number.isFinite(Date.parse(p.date))).map(p=>({
     type:p.type,name:bounded(p.name,50),text:bounded(p.text,1000),date:new Date(p.date).toISOString(),
     photoId:p.type==='review'&&/^[a-f0-9-]{36}$/.test(p.photoId||'')?p.photoId:null,
-    reply:bounded(p.reply,2000),
+    reply:bounded(p.reply,2000),email:publicReviewEmail(p),
     verified:p.verified===true,rating:Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5?p.rating:null
   })).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function card(p) {
   const stars=p.type==='review'&&p.rating ? `<p class="rating-stars" aria-label="${p.rating} из 5">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</p>` : '';
   const reply=p.reply?`<div class="feedback-reply"><strong>Ответ Teplo</strong><p>${escape(p.reply)}</p></div>`:'';
-  return `<article class="feedback-entry"><h3>${names[p.type]} · ${escape(p.name||'Гость')}</h3>${stars}<time datetime="${p.date}">${escape(dates.format(new Date(p.date)))}</time><p>${escape(p.text)}</p>${p.photoId?`<button type="button" class="review-photo" data-photo-id="${p.photoId}" aria-label="Увеличить фото подарка">Фото подарка</button>`:''}${reply}</article>`;
+  const author=`<h3>${names[p.type]} · ${escape(p.name||'Гость')}</h3>`;
+  const details=`${stars}<time datetime="${p.date}">${escape(dates.format(new Date(p.date)))}</time>`;
+  const head=p.email
+    ? `<div class="review-head"><div class="review-author">${author}<bdi class="feedback-author-email">${escape(p.email)}</bdi></div><div class="review-details">${details}</div></div>`
+    : author+details;
+  return `<article class="feedback-entry">${head}<p>${escape(p.text)}</p>${p.photoId?`<button type="button" class="review-photo" data-photo-id="${p.photoId}" aria-label="Увеличить фото подарка">Фото подарка</button>`:''}${reply}</article>`;
 }
 function replaceBlock(html,name,content) {
   const start=`<!-- feedback:${name}:start -->`,end=`<!-- feedback:${name}:end -->`;
